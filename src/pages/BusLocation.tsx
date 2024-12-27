@@ -15,12 +15,14 @@ import { CombinedDownData, CombinedUpData } from "../server/combineBusData";
 const DOWN_STATIONS = ["파란 지붕", "외대 기숙사", "모현 사거리", "외대 사거리"];
 const UP_STATIONS = ["외대 사거리", "모현 사거리", "외대 기숙사", "외대 도서관", "파란 지붕"];
 
+const REFRESH_TIME = 4;
+
 const BusLocation: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"up" | "down">("up");
   const [downData, setDownData] = useState<CombinedDownData[]>([]);
   const [upData, setUpData] = useState<CombinedUpData[]>([]);
   const [isFetching, setIsFetching] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(5);
+  const [secondsLeft, setSecondsLeft] = useState(REFRESH_TIME);
 
   const refreshIntervalRef = useRef<number | null>(null);
   const countdownIntervalRef = useRef<number | null>(null);
@@ -37,14 +39,14 @@ const BusLocation: React.FC = () => {
       console.error("데이터 조회 실패:", error);
     } finally {
       setIsFetching(false);
-      setSecondsLeft(5);
+      setSecondsLeft(REFRESH_TIME);
     }
   };
 
   useEffect(() => {
     fetchData();
 
-    refreshIntervalRef.current = window.setInterval(fetchData, 5000);
+    refreshIntervalRef.current = window.setInterval(fetchData, 1000 * REFRESH_TIME);
     countdownIntervalRef.current = window.setInterval(() => {
       setSecondsLeft((prev) => (prev > 1 ? prev - 1 : 0));
     }, 1000);
