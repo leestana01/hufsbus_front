@@ -17,8 +17,8 @@ type Props = {
 const formatTime = (time: string) => {
   const date = new Date(time);
   if (isNaN(date.getTime())) return "-시 -분"
-  const hours = (date.getHours() % 12).toString().padStart(2, "0");
-  const minutes = date.getMinutes().toString().padStart(2, "0");
+  const hours = (date.getHours() % 12).toString();
+  const minutes = date.getMinutes().toString();
   return `${hours}시 ${minutes}분`;
 };
 
