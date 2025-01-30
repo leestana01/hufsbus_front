@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export default axios.create({
-    baseURL: "https://api.hufsbus.klr.kr",
+    baseURL: "https://api.hufsbus.kr",
     // baseURL: "http://localhost:8080",
     timeout: 5000,
     headers: {

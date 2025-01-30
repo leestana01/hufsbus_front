@@ -37,26 +37,43 @@ const BusRouteCard: React.FC<Props> = ({ direction, data }) => {
         <RouteTitle>
           {data.routeNo}번 ({isDownDirection ? "하행" : "상행"})
         </RouteTitle>
-        <SmallText>구간 내 위치: {stationName}</SmallText>
+        <Content>
+          {isDownDirection ? (
+            <>
+              {"dayBefore" in data && "weekBefore" in data && (
+                <>
+                  <div>어제 출발시간: {formatTime(data.dayBefore)}</div>
+                  <div>7일 전 출발시간: {formatTime(data.weekBefore)}</div>
+                  <div style={{ fontWeight: "bold" }}>예상 출발시간: {formatTime(data.estimate)}</div>
+                </>
+              )}
+            </>
+          ) : (
+            <SmallText>구간 내 위치: {stationName}</SmallText>
+          )}
+        </Content>
       </Header>
-      <Content>
-        {isDownDirection ? (
-          <>
-            {"dayBefore" in data && "weekBefore" in data && (
-              <>
-                <div>어제 출발시간: {formatTime(data.dayBefore)}</div>
-                <div>7일 전 출발시간: {formatTime(data.weekBefore)}</div>
-                <div style={{ fontWeight: "bold" }}>예상 출발시간: {formatTime(data.estimate)}</div>
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            {/* UpDirectionData일 경우 */}
-            {"time" in data && (data.time > 0 ? `${data.time}분 후 외사 진입` : "도착 정보 없음")}
-          </>
-        )}
-      </Content>
+      <>
+        {/* UpDirectionData일 경우 */}
+        {
+          "time" in data && 
+          (data.time > 0 ? (
+            <span>
+              <span 
+                style={{ 
+                  color: data.time <= 4 ? "red" : "darkgray", 
+                  fontWeight: "bold"
+                }}
+              >
+                {`${data.time}분`}
+              </span>
+              {` 후 외사 진입`}
+            </span>
+          ) : (
+            "도착 정보 없음"
+          ))
+        }
+      </>
     </CardContainer>
   );
 };

@@ -58,3 +58,9 @@ export const BusBadge = styled.span`
   border-radius: 4px;
   font-size: 12px;
 `;
+
+export const BusNotExistTest = styled.p`
+  margin-top: 10px;
+  color: darkred;
+  text-align: center;
+`

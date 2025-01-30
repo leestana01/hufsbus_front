@@ -6,14 +6,17 @@ export const CardContainer = styled.div`
   border-radius: 8px;
   padding: 12px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
   gap: 6px;
 `;
 
 export const Header = styled.div`
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
 `;
 
 export const RouteTitle = styled.span`

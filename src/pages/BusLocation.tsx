@@ -11,6 +11,7 @@ import DownBusList from "./components/BusRouteCard/DownBusList";
 import KakaoAdFit from "../components/Ads/KakaoAdFit";
 import Amomal from "../components/Ads/Amomal";
 import { CombinedDownData, CombinedUpData } from "../server/combineBusData";
+import GoogleAdsense from "../components/Ads/GoogleAdsense";
 
 const DOWN_STATIONS = ["파란 지붕", "외대 기숙사", "모현 사거리", "외대 사거리"];
 const UP_STATIONS = ["외대 사거리", "모현 사거리", "외대 기숙사", "외대 도서관", "파란 지붕"];
@@ -90,6 +91,8 @@ const BusLocation: React.FC = () => {
       <div style={{color:"gray", textAlign:"end", fontSize:"12px"}}>
         하단 배너 광고 문의 & 가격 협의 leestana01@naver.com
       </div>
+
+      <GoogleAdsense />
     </Container>
   );
 };
