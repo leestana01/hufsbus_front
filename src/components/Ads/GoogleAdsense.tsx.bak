@@ -1,0 +1,50 @@
+import { useEffect, useRef, CSSProperties } from "react";
+
+interface GoogleAdsenseProps {
+    disabled?: boolean; // 광고 비활성화 여부
+    marginTop?: number; // 상단 마진 (픽셀 단위)
+    marginBottom?: number; // 하단 마진 (픽셀 단위)
+}
+
+function GoogleAdsense({ disabled = false, marginTop = 0, marginBottom = 0 }: GoogleAdsenseProps) {
+    const scriptElementWrapper = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!disabled && scriptElementWrapper.current) {
+            // Google Adsense 스크립트 로드
+            const script = document.createElement("script");
+            script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3718135262447781";
+            script.crossOrigin = "anonymous";
+            script.async = true;
+            scriptElementWrapper.current.appendChild(script);
+
+            // 광고 초기화
+            try {
+                const globalAdsbygoogle = (window as unknown as { adsbygoogle: unknown[] }).adsbygoogle || [];
+                globalAdsbygoogle.push({});
+            } catch (e) {
+                console.error("Google Adsense Error:", e);
+            }
+        }
+    }, [disabled]);
+
+    const wrapperStyle: CSSProperties = {
+        marginTop: `${marginTop}px`,
+        marginBottom: `${marginBottom}px`,
+    };
+
+    return (
+        <div ref={scriptElementWrapper} style={wrapperStyle}>
+            <ins
+                className="adsbygoogle"
+                style={{ display: "block" }}
+                data-ad-format="fluid"
+                data-ad-layout-key="-fb+5w+4e-db+86"
+                data-ad-client="ca-pub-3718135262447781"
+                data-ad-slot="2835973980"
+            ></ins>
+        </div>
+    );
+}
+
+export default GoogleAdsense;

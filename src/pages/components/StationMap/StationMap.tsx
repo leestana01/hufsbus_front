@@ -6,6 +6,7 @@ import {
   StationItem,
   StationTitle,
   BusBadge,
+  BusNotExistTest,
 } from "./StationMap.styled";
 
 interface StationMapProps {
@@ -25,6 +26,7 @@ const StationMap: React.FC<StationMapProps> = ({ direction, stations, busData })
     busesAtStation[idx].push(bus.routeNo);
   });
 
+  console.table(busData);
   return (
     <StationMapContainer>
       <StationTitle>
@@ -44,6 +46,10 @@ const StationMap: React.FC<StationMapProps> = ({ direction, stations, busData })
           </StationItem>
         ))}
       </StationList>
+      {
+        busData.length === 0 && 
+        <BusNotExistTest>현재 구간 내 버스가 없습니다.</BusNotExistTest>
+      }
     </StationMapContainer>
   );
 };

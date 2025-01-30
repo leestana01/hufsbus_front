@@ -5,6 +5,7 @@ export const HeaderContainer = styled.div`
   top: 0;
 
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   
@@ -18,4 +19,10 @@ export const HeaderContainer = styled.div`
   font-weight: bold;
   font-size: 24px;
   color: #3498db;
+
+  span {
+    font-weight: 100;
+    font-size: 12px;
+    color:rgb(190, 190, 190);
+  }
 `
