@@ -1,31 +1,33 @@
 // /src/pages/UpBusList.tsx
-import React from "react";
-import BusRouteCard from "./BusRouteCard";
-
-interface UpBus {
-  routeNo: number;
-  locaton: number;
-  time: number;
-}
+import { UpTimeLeftType } from "../../../types/BusApi";
+import NoBusAvailable from "./NoBusAvailable";
+import UpBusCard from "./UpBusCard";
 
 interface Props {
-  data: UpBus[];
+  data: UpTimeLeftType[];
 }
 
 const UpBusList: React.FC<Props> = ({ data }) => {
   return (
     <>
-      {data.map((bus) => (
-        <BusRouteCard
-          key={bus.routeNo}
-          direction="up"
-          data={{
-            routeNo: bus.routeNo,
-            locaton: bus.locaton,
-            time: bus.time,
-          }}
-        />
-      ))}
+      {
+        ( data.length > 0 ?
+          (
+            data.map((bus) => 
+              <UpBusCard
+                key={bus.routeNo}
+                data={{
+                  routeNo: bus.routeNo,
+                  location: bus.location,
+                  time: bus.time,
+                }}
+              />)
+          ) : (
+            <NoBusAvailable />
+          )
+        )
+      }
+      
     </>
   );
 };

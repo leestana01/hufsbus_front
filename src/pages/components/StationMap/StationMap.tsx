@@ -8,25 +8,32 @@ import {
   BusBadge,
   BusNotExistTest,
 } from "./StationMap.styled";
+import { BusArrivalInfo } from "../../../types/BusApi";
 
 interface StationMapProps {
   direction: "up" | "down";
-  stations: string[];
-  busData: { routeNo: number; locaton: number }[];
+  busData: BusArrivalInfo[];
 }
 
-const StationMap: React.FC<StationMapProps> = ({ direction, stations, busData }) => {
-  // 어떤 station 인덱스에 어떤 bus 번호들이 있는지 집계
-  const busesAtStation: Record<number, number[]> = {};
-  busData.forEach((bus) => {
-    const idx = bus.locaton;
-    if (!busesAtStation[idx]) {
-      busesAtStation[idx] = [];
-    }
-    busesAtStation[idx].push(bus.routeNo);
-  });
+const STATIONS = {
+  down: ["파란 지붕", "외대 기숙사", "모현 사거리", "외대 사거리"],
+  up: ["외대 사거리", "모현 사거리", "외대 기숙사", "외대 도서관", "파란 지붕"]
+}
 
-  console.table(busData);
+const StationMap: React.FC<StationMapProps> = ({ direction, busData }) => {
+  busData = busData.filter(bus => (bus.location < STATIONS[direction].length))
+  
+  // 어떤 station 인덱스에 어떤 bus 번호들이 있는지
+  const busesAtStation: Record<number, string[]> = {};
+  busData
+    .forEach((bus) => {
+      const location = (STATIONS[direction].length - 1) - bus.location
+      if (!busesAtStation[location]) {
+        busesAtStation[location] = [];
+      }
+      busesAtStation[location].push(bus.routeNo);
+    });
+
   return (
     <StationMapContainer>
       <StationTitle>
@@ -34,10 +41,10 @@ const StationMap: React.FC<StationMapProps> = ({ direction, stations, busData })
       </StationTitle>
       <StationList>
         <StationConnector />
-        {stations.map((st, i) => (
+        {STATIONS[direction].map((st, i) => (
           <StationItem key={i}>
             {st}
-            {/* 만약 i 인덱스에 버스가 있다면 빨간 뱃지 표시 (여러 버스 가능) */}
+            {/* i 인덱스에 버스가 있으면 빨간 뱃지 표시 */}
             {busesAtStation[i]?.map((routeNo) => (
                 <div>
                     <BusBadge key={routeNo}>{routeNo}</BusBadge>

@@ -17,6 +17,7 @@ export const Header = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: start;
+  gap: 10px;
 `;
 
 export const RouteTitle = styled.span`

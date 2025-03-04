@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Container, InfoArea, CardList } from "./BusLocation.styled";
 import { getStationInfo, getTimeLeft } from "../server/bus";
-import { combineDownData, combineUpData } from "./utils/combineData";
 
 import Tabs from "./components/Tabs";
 import StationMap from "./components/StationMap/StationMap";
@@ -9,19 +8,24 @@ import UpBusList from "./components/BusRouteCard/UpBusList";
 import DownBusList from "./components/BusRouteCard/DownBusList";
 
 import KakaoAdFit from "../components/Ads/KakaoAdFit";
-import Amomal from "../components/Ads/Amomal";
-import { CombinedDownData, CombinedUpData } from "../server/combineBusData";
 import GoogleAdsense from "../components/Ads/GoogleAdsense";
-
-const DOWN_STATIONS = ["파란 지붕", "외대 기숙사", "모현 사거리", "외대 사거리"];
-const UP_STATIONS = ["외대 사거리", "모현 사거리", "외대 기숙사", "외대 도서관", "파란 지붕"];
+import { BusArrivalInfo, DownTimeLeftType, UpTimeLeftType } from "../types/BusApi";
+import GetAllPredictTime from "./components/GetAllPredictTime/GetAllPredictTime";
+import NoticeModal from "./components/NoticeModal/NoticeModal";
+import AdBanner from "./components/AdBanner/AdBanner";
 
 const REFRESH_TIME = 4;
 
 const BusLocation: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"up" | "down">("up");
-  const [downData, setDownData] = useState<CombinedDownData[]>([]);
-  const [upData, setUpData] = useState<CombinedUpData[]>([]);
+  const [showNoticeModal, setShowNoticeModal] = useState(true);
+
+  const [downStationData, setDownStationData] = useState<BusArrivalInfo[]>([]);
+  const [upStationData, setUpStationData] = useState<BusArrivalInfo[]>([]);
+
+  const [downTimeLeftData, setDownTimeLeftData] = useState<DownTimeLeftType[]>([]);
+  const [upTimeLeftData, setUpTimeLeftData] = useState<UpTimeLeftType[]>([]);
+
   const [isFetching, setIsFetching] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(REFRESH_TIME);
 
@@ -32,10 +36,12 @@ const BusLocation: React.FC = () => {
     try {
       setIsFetching(true);
       const stationInfo = await getStationInfo();
-      const timeLeft = await getTimeLeft();
+      const timeLeftInfo = await getTimeLeft();
 
-      setDownData(combineDownData(stationInfo, timeLeft, DOWN_STATIONS));
-      setUpData(combineUpData(stationInfo, timeLeft, UP_STATIONS));
+      setDownStationData(stationInfo.data.down);
+      setUpStationData(stationInfo.data.up);
+      setDownTimeLeftData(timeLeftInfo.data.find((t) => t.type === "down")?.routes || []);
+      setUpTimeLeftData(timeLeftInfo.data.find((t) => t.type === "up")?.routes || []);
     } catch (error) {
       console.error("데이터 조회 실패:", error);
     } finally {
@@ -60,6 +66,11 @@ const BusLocation: React.FC = () => {
 
   return (
     <Container>
+
+      {showNoticeModal && (
+        <NoticeModal onClose={() => setShowNoticeModal(false)} />
+      )}
+
       <Tabs activeTab={activeTab} onTabClick={setActiveTab} />
 
       <KakaoAdFit />
@@ -75,22 +86,25 @@ const BusLocation: React.FC = () => {
       <InfoArea>
         <StationMap
           direction={activeTab}
-          stations={activeTab === "up" ? UP_STATIONS : DOWN_STATIONS}
-          busData={activeTab === "up" ? upData : downData}
+          busData={activeTab === "up" ? upStationData : downStationData}
         />
+        {
+          (activeTab === "down") && <GetAllPredictTime />
+        }
+
+        <AdBanner />
+        <div style={{color:"gray", textAlign:"end", fontSize:"12px"}}>
+          배너 광고 문의 & 가격 협의 leestana01@naver.com
+        </div>
+        
         <CardList>
           {activeTab === "up" ? (
-            <UpBusList data={upData} />
+            <UpBusList data={upTimeLeftData} />
           ) : (
-            <DownBusList data={downData} />
+            <DownBusList data={downTimeLeftData} />
           )}
         </CardList>
       </InfoArea>
-
-      <Amomal />
-      <div style={{color:"gray", textAlign:"end", fontSize:"12px"}}>
-        하단 배너 광고 문의 & 가격 협의 leestana01@naver.com
-      </div>
 
       <GoogleAdsense />
     </Container>

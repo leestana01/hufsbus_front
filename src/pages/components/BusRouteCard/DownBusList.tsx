@@ -1,33 +1,19 @@
 // /src/pages/DownBusList.tsx
 import React from "react";
-import BusRouteCard from "./BusRouteCard";
-
-interface DownBus {
-  routeNo: number;
-  locaton: number; 
-  dayBefore: string;
-  weekBefore: string;
-  estimate: string; // UI에 노출X
-}
+import DownBusCard from "./DownBusCard";
+import { DownTimeLeftType } from "../../../types/BusApi";
 
 interface Props {
-  data: DownBus[];
+  data: DownTimeLeftType[];
 }
 
 const DownBusList: React.FC<Props> = ({ data }) => {
   return (
     <>
       {data.map((bus) => (
-        <BusRouteCard
+        <DownBusCard
           key={bus.routeNo}
-          direction="down"
-          data={{
-            routeNo: bus.routeNo,
-            locaton: bus.locaton,
-            dayBefore: bus.dayBefore,
-            weekBefore: bus.weekBefore,
-            estimate: bus.estimate
-          }}
+          bus={bus}
         />
       ))}
     </>

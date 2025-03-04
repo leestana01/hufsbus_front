@@ -32,7 +32,7 @@ function KakaoAdFit({ disabled = false, marginTop = 0, marginBottom = 0 }: Kakao
             <ins
                 className="kakao_ad_area"
                 style={{ display: "none" }}
-                data-ad-unit={"DAN-erVFUtcOszPjR3HJ"}
+                data-ad-unit={"DAN-aUZVoxA16Vc84V24"}
                 data-ad-width={320}
                 data-ad-height={100}
             ></ins>
