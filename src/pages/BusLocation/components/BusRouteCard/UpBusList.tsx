@@ -1,5 +1,5 @@
 // /src/pages/UpBusList.tsx
-import { UpTimeLeftType } from "../../../types/BusApi";
+import { UpTimeLeftType } from "../../../../types/BusApi";
 import NoBusAvailable from "./NoBusAvailable";
 import UpBusCard from "./UpBusCard";
 

@@ -8,7 +8,7 @@ import {
   BusBadge,
   BusNotExistTest,
 } from "./StationMap.styled";
-import { BusArrivalInfo } from "../../../types/BusApi";
+import { BusArrivalInfo } from "../../../../types/BusApi";
 
 interface StationMapProps {
   direction: "up" | "down";

@@ -1,20 +1,20 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Container, InfoArea, CardList } from "./BusLocation.styled";
-import { getStationInfo, getTimeLeft } from "../server/bus";
+import { getStationInfo, getTimeLeft } from "../../server/bus";
 
 import Tabs from "./components/Tabs";
 import StationMap from "./components/StationMap/StationMap";
 import UpBusList from "./components/BusRouteCard/UpBusList";
 import DownBusList from "./components/BusRouteCard/DownBusList";
 
-import KakaoAdFit from "../components/Ads/KakaoAdFit";
-import GoogleAdsense from "../components/Ads/GoogleAdsense";
-import { BusArrivalInfo, DownTimeLeftType, UpTimeLeftType } from "../types/BusApi";
+import KakaoAdFit from "../../components/Ads/KakaoAdFit";
+import GoogleAdsense from "../../components/Ads/GoogleAdsense";
+import { BusArrivalInfo, DownTimeLeftType, UpTimeLeftType } from "../../types/BusApi";
 import GetAllPredictTime from "./components/GetAllPredictTime/GetAllPredictTime";
 import NoticeModal from "./components/NoticeModal/NoticeModal";
 import AdBanner from "./components/AdBanner/AdBanner";
 
-const REFRESH_TIME = 4;
+const REFRESH_TIME = 2;
 
 const BusLocation: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"up" | "down">("up");

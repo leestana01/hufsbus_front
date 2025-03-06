@@ -16,7 +16,7 @@ import {
 import {
   getPredictedDepartureTimeForAll,
   getPredictedDepartureTimeForBus
-} from "../../../server/bus";
+} from "../../../../server/bus";
 
 // 버스 선택 옵션 (전체 조회 포함) - 1113 대신 1303 사용
 const busRoutes = ["전체", "1150", "1117", "1303", "1005"];

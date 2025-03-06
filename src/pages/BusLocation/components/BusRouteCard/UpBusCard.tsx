@@ -1,6 +1,6 @@
 import React from "react";
 import { CardContainer, Header, RouteTitle, SmallText } from "./BusRouteCard.styled";
-import { UpTimeLeftType } from "../../../types/BusApi";
+import { UpTimeLeftType } from "../../../../types/BusApi";
 
 type Props = {
   data: UpTimeLeftType;

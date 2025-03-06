@@ -1,6 +1,6 @@
 import React from "react";
 import { CardContainer, Content, Header, RouteTitle } from "./BusRouteCard.styled";
-import { DownTimeLeftType } from "../../../types/BusApi";
+import { DownTimeLeftType } from "../../../../types/BusApi";
 
 type Props = {
   bus: DownTimeLeftType;

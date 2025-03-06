@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { AdBannerContainer, AdImage } from "./AdBanner.styled";
-import axiosInstance from "../../../server/axiosInstance";
+import axiosInstance from "../../../../server/axiosInstance";
 
 interface Ad {
   src: string;

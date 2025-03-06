@@ -1,7 +1,7 @@
 // /src/pages/DownBusList.tsx
 import React from "react";
 import DownBusCard from "./DownBusCard";
-import { DownTimeLeftType } from "../../../types/BusApi";
+import { DownTimeLeftType } from "../../../../types/BusApi";
 
 interface Props {
   data: DownTimeLeftType[];
