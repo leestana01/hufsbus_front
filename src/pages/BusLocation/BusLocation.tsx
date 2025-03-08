@@ -9,10 +9,15 @@ import DownBusList from "./components/BusRouteCard/DownBusList";
 
 import KakaoAdFit from "../../components/Ads/KakaoAdFit";
 import GoogleAdsense from "../../components/Ads/GoogleAdsense";
-import { BusArrivalInfo, DownTimeLeftType, UpTimeLeftType } from "../../types/BusApi";
+import {
+  BusArrivalInfo,
+  DownTimeLeftType,
+  UpTimeLeftType,
+} from "../../types/BusApi";
 import GetAllPredictTime from "./components/GetAllPredictTime/GetAllPredictTime";
 import NoticeModal from "./components/NoticeModal/NoticeModal";
 import AdBanner from "./components/AdBanner/AdBanner";
+import Shortcut from "../../components/Shortcut/Shortcut";
 
 const REFRESH_TIME = 2;
 
@@ -23,7 +28,9 @@ const BusLocation: React.FC = () => {
   const [downStationData, setDownStationData] = useState<BusArrivalInfo[]>([]);
   const [upStationData, setUpStationData] = useState<BusArrivalInfo[]>([]);
 
-  const [downTimeLeftData, setDownTimeLeftData] = useState<DownTimeLeftType[]>([]);
+  const [downTimeLeftData, setDownTimeLeftData] = useState<DownTimeLeftType[]>(
+    []
+  );
   const [upTimeLeftData, setUpTimeLeftData] = useState<UpTimeLeftType[]>([]);
 
   const [isFetching, setIsFetching] = useState(false);
@@ -40,8 +47,12 @@ const BusLocation: React.FC = () => {
 
       setDownStationData(stationInfo.data.down);
       setUpStationData(stationInfo.data.up);
-      setDownTimeLeftData(timeLeftInfo.data.find((t) => t.type === "down")?.routes || []);
-      setUpTimeLeftData(timeLeftInfo.data.find((t) => t.type === "up")?.routes || []);
+      setDownTimeLeftData(
+        timeLeftInfo.data.find((t) => t.type === "down")?.routes || []
+      );
+      setUpTimeLeftData(
+        timeLeftInfo.data.find((t) => t.type === "up")?.routes || []
+      );
     } catch (error) {
       console.error("데이터 조회 실패:", error);
     } finally {
@@ -53,20 +64,23 @@ const BusLocation: React.FC = () => {
   useEffect(() => {
     fetchData();
 
-    refreshIntervalRef.current = window.setInterval(fetchData, 1000 * REFRESH_TIME);
+    refreshIntervalRef.current = window.setInterval(
+      fetchData,
+      1000 * REFRESH_TIME
+    );
     countdownIntervalRef.current = window.setInterval(() => {
       setSecondsLeft((prev) => (prev > 1 ? prev - 1 : 0));
     }, 1000);
 
     return () => {
       if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current);
-      if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
+      if (countdownIntervalRef.current)
+        clearInterval(countdownIntervalRef.current);
     };
   }, []);
 
   return (
     <Container>
-
       {showNoticeModal && (
         <NoticeModal onClose={() => setShowNoticeModal(false)} />
       )}
@@ -88,15 +102,13 @@ const BusLocation: React.FC = () => {
           direction={activeTab}
           busData={activeTab === "up" ? upStationData : downStationData}
         />
-        {
-          (activeTab === "down") && <GetAllPredictTime />
-        }
+        {activeTab === "down" && <GetAllPredictTime />}
 
         <AdBanner />
-        <div style={{color:"gray", textAlign:"end", fontSize:"12px"}}>
+        <div style={{ color: "gray", textAlign: "end", fontSize: "12px" }}>
           배너 광고 문의 & 가격 협의 leestana01@naver.com
         </div>
-        
+
         <CardList>
           {activeTab === "up" ? (
             <UpBusList data={upTimeLeftData} />
@@ -105,7 +117,7 @@ const BusLocation: React.FC = () => {
           )}
         </CardList>
       </InfoArea>
-
+      <Shortcut></Shortcut>
       <GoogleAdsense />
     </Container>
   );
