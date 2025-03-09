@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 
+// 바로가기 리스트
 export const ListDiv = styled.div`
   border: 1px solid #ddd;
   background-color: #fff;
@@ -19,4 +20,10 @@ export const ListDiv = styled.div`
 // Link 기본 스타일 제거
 export const StyledLink = styled(Link)`
   text-decoration: none;
+`;
+
+// 바로가기 타이틀
+export const ShortcutTitle = styled.h1`
+  font-size: 20px;
+  font-weight: bold;
 `;
