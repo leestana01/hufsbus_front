@@ -117,7 +117,7 @@ const BusLocation: React.FC = () => {
           )}
         </CardList>
       </InfoArea>
-      <Shortcut></Shortcut>
+      <Shortcut />
       <GoogleAdsense />
     </Container>
   );

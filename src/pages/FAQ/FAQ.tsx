@@ -1,6 +1,7 @@
 // FAQ 메인 페이지
 
 import { ShortcutTitle } from "../../components/Shortcut/Shortcut.styled";
+import ContactDiv from "../FAQ/components/ContactDiv/ContactDiv"
 import { TitleContainer } from "./FAQ.styled";
 import FAQItem from "./components/FAQItem/FAQItem";
 
@@ -35,6 +36,7 @@ const FAQ: React.FC = () => {
           answer={faq.answer}
         ></FAQItem>
       ))}
+      <ContactDiv/>
     </div>
   );
 };

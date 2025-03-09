@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 // 바로가기 리스트
 export const ListDiv = styled.div`
-  border: 1px solid #ddd;
+  border: 1px solid #888888;
   background-color: #fff;
   border-radius: 8px;
   padding: 12px;

@@ -17,7 +17,7 @@ const Shortcut = () => {
         </ListDiv>
       </StyledLink>
 
-      <StyledLink to={"/request"}>
+      <StyledLink to={"/contact"}>
         <ListDiv>
           문의하기 / 버그 제보하기 <FaChevronRight />
         </ListDiv>

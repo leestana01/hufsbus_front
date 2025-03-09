@@ -3,7 +3,7 @@ import Mobile from "./components/Mobile/Mobile";
 import BusLocation from "./pages/BusLocation/BusLocation";
 import FAQ from "./pages/FAQ/FAQ"
 import AdApply from "./pages/AdApply/AdApply";
-import Request from "./pages/Request/Request";
+import Contact from "./pages/Contact/Contact";
 
 export default createBrowserRouter([
     {
@@ -23,8 +23,8 @@ export default createBrowserRouter([
                 element: <FAQ/>
             },
             {
-                path: 'request', // 문의하기 페이지 Route
-                element: <Request/>
+                path: 'contact', // 문의하기 페이지 Route
+                element: <Contact/>
             }
             
         ]
