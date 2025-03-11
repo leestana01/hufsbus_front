@@ -9,11 +9,6 @@ export const Wrapper = styled.div`
     color: #555555;
     font-size: 16px;
   }
-
-  div {
-    display: flex;
-    justify-content: center;
-  }
 `;
 
 export const ContactContent = styled.textarea`
