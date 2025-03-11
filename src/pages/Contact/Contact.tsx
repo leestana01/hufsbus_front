@@ -49,9 +49,9 @@ const Contact = () => {
           value={email}
           onChange={(e) => setEmail(e.target.value)} // 이메일 입력 저장
         ></EmailInput>
-        <div>
+        
           <SendButton onClick={handleSend} />
-        </div>
+        
       </Wrapper>
     </div>
   );
