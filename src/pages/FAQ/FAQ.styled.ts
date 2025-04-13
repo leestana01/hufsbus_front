@@ -6,7 +6,7 @@ import styled from "styled-components";
 export const TitleContainer = styled.div`
   display: flex;
   align-items: center;
-  margin: 25px 0 5px 20px;
+  margin: 18px 0 5px 18px;
 
   p {
     font-size: 14px;

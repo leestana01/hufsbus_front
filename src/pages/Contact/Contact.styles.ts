@@ -21,9 +21,9 @@ export const ContactContent = styled.textarea`
   padding: 12px;
   margin: 15px 20px 0 20px;
 
-  /* 나중에 설정 */
-  :focus {
-    outline: none !important;
+  &:focus {
+    outline: none;
+    border-color: #3498db;
   }
 
   ::placeholder {
@@ -37,6 +37,11 @@ export const EmailInput = styled.input`
   font-size: 18px;
   padding: 12px;
   margin: 10px 20px 0 20px;
+
+  &:focus {
+    outline: none;
+    border-color: #3498db;
+  }
 
   ::placeholder {
     color: #b4b4b4;

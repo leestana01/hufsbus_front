@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Title } from "../ImageContentInputForm/ImageContentInputForm.styled";
+import { Title } from "../ImageInputForm/ImageInputForm.styled";
 import {
   AdDrationWrapper,
   AdDurationWrapper,
