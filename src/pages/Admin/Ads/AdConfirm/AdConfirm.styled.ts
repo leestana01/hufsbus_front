@@ -1,3 +1,5 @@
+// 광고 승인 페이지 스타일
+
 import styled from "styled-components";
 
 // 광고 승인 페이지 전체 컨테이너
@@ -52,8 +54,8 @@ export const PreviewImage = styled.img`
 // "이동해보기" 버튼
 export const RedirectButton = styled.button`
   background-color: #fff;
-  border: 1px solid #3498DB;
-  color: #3498DB;
+  border: 1px solid #3498db;
+  color: #3498db;
   padding: 5px 10px;
   margin-right: 5px;
   border-radius: 4px;
@@ -80,14 +82,15 @@ export const ApproveButton = styled.button`
   flex: 1;
   max-width: none;
   background: white;
-  color: #3498DB;
-  border: 1px solid #3498DB;
+  color: #3498db;
+  border: 1px solid #3498db;
   border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
 
   &:hover {
-    background-color:rgb(210, 238, 255);
+    background-color: rgb(191, 222, 255);
+    color: #555555;
   }
 `;
 
@@ -97,13 +100,70 @@ export const RejectButton = styled.button`
   flex: 1;
   max-width: none;
   background: white;
-  color: #FD7070;
-  border: 1px solid #FD7070;
+  color: #fd7070;
+  border: 1px solid #fd7070;
   border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
 
   &:hover {
     background-color: #fff0f0;
+  }
+`;
+
+// 모달 스타일
+export const Modal = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+`;
+
+export const ModalContent = styled.div`
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  width: 400px;
+`;
+
+export const ModalHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+`;
+
+export const CloseButton = styled.button`
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0;
+`;
+
+export const ModalButtons = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+`;
+
+export const Button = styled.button<{ variant?: "primary" | "secondary" }>`
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: ${(props) =>
+    props.variant === "primary" ? "#007bff" : "#6c757d"};
+  color: white;
+
+  &:hover {
+    background: ${(props) =>
+      props.variant === "primary" ? "#0056b3" : "#5a6268"};
   }
 `;
