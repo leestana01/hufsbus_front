@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Title, ImageInputWrapper, ImageInput } from "./ImageInputForm.styled";
+import { Title, ImageInputWrapper, ImageInput, ImageInputFormContainer } from "./ImageInputForm.styled";
 
 const ImageInputForm = ({
   setFileExtention, // 부모로 파일 확장자명 전달하기 위한 함수 prop 추가
@@ -64,7 +64,7 @@ const ImageInputForm = ({
   };
 
   return (
-    <div>
+    <ImageInputFormContainer>
       <Title>이미지 (360*100)</Title>
       <ImageInputWrapper>
         <ImageInput>
@@ -73,7 +73,7 @@ const ImageInputForm = ({
         </ImageInput>
         <div>{fileName}</div>
       </ImageInputWrapper>
-    </div>
+    </ImageInputFormContainer>
   );
 };
 

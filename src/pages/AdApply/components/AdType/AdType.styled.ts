@@ -9,7 +9,7 @@ export const DropdownContainer = styled.div`
 `;
 
 export const DropdownButton = styled.button`
-  width: 350px;
+  width: 94.5%;
   padding: 10px 15px;
   border: 1px solid #BEBEBE;
   border-radius: 4px;
@@ -30,7 +30,7 @@ export const DropdownList = styled.ul<{ $isOpen: boolean }>`
   position: absolute;
   top: 100%;
   left: 0;
-  width: 348px;
+  width: 94%;
   max-height: 200px;
   overflow-y: auto;
   background-color: white;
