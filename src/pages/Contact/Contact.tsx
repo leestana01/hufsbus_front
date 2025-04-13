@@ -45,7 +45,7 @@ const Contact = () => {
         ></ContactContent>
         <p>이메일(선택)</p>
         <EmailInput
-          placeholder="address@naver.com"
+          placeholder="address@email.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)} // 이메일 입력 저장
         ></EmailInput>

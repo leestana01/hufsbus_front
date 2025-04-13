@@ -2,19 +2,12 @@
 
 import { useState } from "react";
 
-import {
-  Title,
-  ImageInputWrapper,
-  ImageInput,
-  StyledTextArea,
-} from "./ImageContentInputForm.styled";
+import { Title, ImageInputWrapper, ImageInput } from "./ImageInputForm.styled";
 
-const ImageContentInputForm = ({
+const ImageInputForm = ({
   setFileExtention, // 부모로 파일 확장자명 전달하기 위한 함수 prop 추가
-  setContent, // 부모로 content를 전달하기 위한 함수 prop 추가
 }: {
   setFileExtention: (file: string) => void; // 파일 확장자명 업데이트할 함수 prop (type: string)
-  setContent: (content: string) => void; // 전달사항을 업데이트할 함수 prop (type: string)
 }) => {
   const [fileName, setFileName] = useState("선택된 파일이 없습니다"); // 파일명 상태 "선택된 파일이 없습니다"로 초기화
 
@@ -69,12 +62,6 @@ const ImageContentInputForm = ({
     };
     return magicMap[magic] || null;
   };
-  const handleContentChange = (
-    event: React.ChangeEvent<HTMLTextAreaElement>
-  ) => {
-    // 전달사항이 변경될 때 부모 컴포넌트로 전달
-    setContent(event.target.value);
-  };
 
   return (
     <div>
@@ -86,14 +73,8 @@ const ImageContentInputForm = ({
         </ImageInput>
         <div>{fileName}</div>
       </ImageInputWrapper>
-
-      <div>
-        <Title>전달사항</Title>
-        <StyledTextArea onChange={handleContentChange} />{" "}
-        {/* 전달사항 변경 시 부모로 전달 */}
-      </div>
     </div>
   );
 };
 
-export default ImageContentInputForm;
+export default ImageInputForm;
