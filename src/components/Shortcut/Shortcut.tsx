@@ -5,7 +5,7 @@ const Shortcut = () => {
   return (
     <div>
       <h3 style={{ fontSize: "20px", fontWeight: "Bold" }}>바로가기</h3>
-      <StyledLink to={"/advertise/apply"}>
+      <StyledLink to={"/ads/apply"}>
         <ListDiv>
           광고 신청 바로가기 <FaChevronRight />
         </ListDiv>

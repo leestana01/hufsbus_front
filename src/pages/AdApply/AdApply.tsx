@@ -19,7 +19,7 @@ const AdApply = () => {
     phone: "", // 전화번호
     email: "", // 이메일
     redirect_url: "", // 이동할 링크 (리디렉션 링크)
-    file_extention: "", // 이미지 파일 확장자
+    extension: "", // 이미지 파일 확장자
     content: "", // 전달사항
     duration: 0, // duration만 number (1, 2, 3)
     ad_type: "", // 광고 유형
@@ -36,7 +36,7 @@ const AdApply = () => {
 
   // 파일명 상태 업데이트 함수
   const handleFileExtensionChange = (file: string) => {
-    setFormdata((prevData) => ({ ...prevData, file_extention: file }));
+    setFormdata((prevData) => ({ ...prevData, extension: file }));
   };
 
   // 광고 개제 기간 (duration) 업데이트 함수
@@ -48,7 +48,10 @@ const AdApply = () => {
   };
 
   // 전달사항 업데이트 함수 - 전달사항, 챗봇 광고 메시지 구분
-  const handlecontentChange = (content: string, isAdMessage: boolean = false) => {
+  const handlecontentChange = (
+    content: string,
+    isAdMessage: boolean = false
+  ) => {
     if (isAdMessage) {
       setFormdata((prevData) => ({
         ...prevData,
@@ -89,7 +92,7 @@ const AdApply = () => {
       alert("이동할 링크를 입력해주세요.");
       return;
     }
-    if (!formData.file_extention) {
+    if (!formData.extension) {
       alert("이미지를 업로드해주세요.");
       return;
     }
@@ -112,7 +115,7 @@ const AdApply = () => {
       phone: formData.phone,
       email: formData.email,
       redirect_url: formData.redirect_url,
-      file_extension: formData.file_extention,
+      extension: formData.extension,
       content: formData.content,
       duration: formData.duration,
       ad_type: formData.ad_type,
@@ -187,9 +190,9 @@ const AdApply = () => {
             setContent={(value) => handlecontentChange(value, true)}
           />
         )}
-        <ContentInputForm 
-          title="전달사항" 
-          setContent={(value) => handlecontentChange(value, false)} 
+        <ContentInputForm
+          title="전달사항"
+          setContent={(value) => handlecontentChange(value, false)}
         />
         <AccountInfo>
           요청 전 아래의 계좌로 해당 금액 입금 바랍니다.

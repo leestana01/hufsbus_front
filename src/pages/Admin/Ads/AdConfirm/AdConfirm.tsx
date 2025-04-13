@@ -16,9 +16,17 @@ import {
   ImagePreviewContainer,
   PreviewLabel,
   PreviewImage,
+  Modal,
+  ModalContent,
+  ModalHeader,
+  CloseButton,
+  ModalButtons,
+  Button,
 } from "./AdConfirm.styled";
 import { ShortcutTitle } from "../../../../components/Shortcut/Shortcut.styled";
 import { AdRequestContext } from "../AdList/AdList";
+import AdminHome from "../../components/AdminHome";
+import { HomeButtonContainer } from "../../components/AdminHome.styled";
 // import axios from 'axios';
 
 interface AdRequest {
@@ -67,8 +75,12 @@ const AdConfirm = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [adRequest, setAdRequest] = useState<AdRequest | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // const [isLoading, setIsLoading] = useState(false);
+  // const [error, setError] = useState<string | null>(null);
+  const [showApproveModal, setShowApproveModal] = useState(false);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [completionMessage, setCompletionMessage] = useState("");
 
   useEffect(() => {
     const adId = parseInt(id || "0", 10);
@@ -98,11 +110,12 @@ const AdConfirm = () => {
   const handleApprove = async () => {
     if (!adRequest) return;
 
+    setShowApproveModal(false);
     // API 연동 시 사용할 코드
     /* try {
       await axios.post(`/api/ad-requests/${adRequest.id}/approve`);
-      alert("광고가 승인되었습니다.");
-      navigate("/admin/ads");
+      setCompletionMessage("광고가 승인되었습니다.");
+      setShowCompletionModal(true);
     } catch (error) {
       console.error('광고 승인 실패:', error);
       alert('광고 승인에 실패했습니다.');
@@ -110,18 +123,22 @@ const AdConfirm = () => {
 
     // 임시 처리
     console.log("승인된 광고 번호:", adRequest.id);
-    alert("광고가 승인되었습니다.");
-    navigate("/admin/ads");
+    setCompletionMessage("광고가 승인되었습니다.");
+    setShowCompletionModal(true);
+    setTimeout(() => {
+      navigate("/admin/ads");
+    }, 1500);
   };
 
   const handleReject = async () => {
     if (!adRequest) return;
 
+    setShowRejectModal(false);
     // API 연동 시 사용할 코드
     /* try {
       await axios.post(`/api/ad-requests/${adRequest.id}/reject`);
-      alert("광고가 거절되었습니다.");
-      navigate("/admin/ads");
+      setCompletionMessage("광고가 거절되었습니다.");
+      setShowCompletionModal(true);
     } catch (error) {
       console.error('광고 거절 실패:', error);
       alert('광고 거절에 실패했습니다.');
@@ -133,8 +150,11 @@ const AdConfirm = () => {
       (ad) => ad.id !== adRequest.id
     );
     AdRequestContext.setAdRequests(updatedAdRequests);
-    alert("광고가 거절되었습니다.");
-    navigate("/admin/ads");
+    setCompletionMessage("광고가 거절되었습니다.");
+    setShowCompletionModal(true);
+    setTimeout(() => {
+      navigate("/admin/ads");
+    }, 1500);
   };
 
   // API 연동 시 로딩 & 에러 처리
@@ -162,7 +182,10 @@ const AdConfirm = () => {
 
   return (
     <TitleContainer>
-      <ShortcutTitle>광고 승인</ShortcutTitle>
+      <HomeButtonContainer>
+        <ShortcutTitle>광고 승인</ShortcutTitle>
+        <AdminHome />
+      </HomeButtonContainer>
       <AdInfoContainer>
         <InfoItem label="유형" value={getAdTypeLabel(adRequest.ad_type)} />
         <InfoItem label="이름" value={adRequest.name} />
@@ -190,9 +213,75 @@ const AdConfirm = () => {
         </ImagePreviewContainer>
       </AdInfoContainer>
       <ButtonContainer>
-        <ApproveButton onClick={handleApprove}>승인</ApproveButton>
-        <RejectButton onClick={handleReject}>거절</RejectButton>
+        <ApproveButton onClick={() => setShowApproveModal(true)}>
+          승인
+        </ApproveButton>
+        <RejectButton onClick={() => setShowRejectModal(true)}>
+          거절
+        </RejectButton>
       </ButtonContainer>
+
+      {showApproveModal && (
+        <Modal>
+          <ModalContent>
+            <ModalHeader>
+              <h3>광고 승인</h3>
+              <CloseButton onClick={() => setShowApproveModal(false)}>
+                &times;
+              </CloseButton>
+            </ModalHeader>
+            <p>광고를 승인하시겠습니까?</p>
+            <ModalButtons>
+              <Button onClick={() => setShowApproveModal(false)}>아니오</Button>
+              <Button variant="primary" onClick={handleApprove}>
+                예
+              </Button>
+            </ModalButtons>
+          </ModalContent>
+        </Modal>
+      )}
+
+      {showRejectModal && (
+        <Modal>
+          <ModalContent>
+            <ModalHeader>
+              <h3>광고 거절</h3>
+              <CloseButton onClick={() => setShowRejectModal(false)}>
+                &times;
+              </CloseButton>
+            </ModalHeader>
+            <p>광고를 거절하시겠습니까?</p>
+            <ModalButtons>
+              <Button onClick={() => setShowRejectModal(false)}>아니오</Button>
+              <Button variant="primary" onClick={handleReject}>
+                예
+              </Button>
+            </ModalButtons>
+          </ModalContent>
+        </Modal>
+      )}
+
+      {showCompletionModal && (
+        <Modal>
+          <ModalContent>
+            <ModalHeader>
+              <h3>완료</h3>
+              <CloseButton onClick={() => setShowCompletionModal(false)}>
+                &times;
+              </CloseButton>
+            </ModalHeader>
+            <p>{completionMessage}</p>
+            <ModalButtons>
+              <Button
+                variant="primary"
+                onClick={() => setShowCompletionModal(false)}
+              >
+                확인
+              </Button>
+            </ModalButtons>
+          </ModalContent>
+        </Modal>
+      )}
     </TitleContainer>
   );
 };
