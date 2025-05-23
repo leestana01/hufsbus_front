@@ -19,7 +19,7 @@ import NoticeModal from "./components/NoticeModal/NoticeModal";
 import AdBanner from "./components/AdBanner/AdBanner";
 import Shortcut from "../../components/Shortcut/Shortcut";
 
-const REFRESH_TIME = 2;
+const REFRESH_TIME = 4;
 
 const BusLocation: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"up" | "down">("up");

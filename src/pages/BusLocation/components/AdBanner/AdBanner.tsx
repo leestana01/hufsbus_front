@@ -28,7 +28,7 @@ const AdBanner: React.FC = () => {
 
     const intervalId = setInterval(() => {
       setCurrentAdIndex((prevIndex) => (prevIndex + 1) % ads.length);
-    }, 3000);
+    }, 6000);
 
     return () => clearInterval(intervalId);
   }, [ads]);
