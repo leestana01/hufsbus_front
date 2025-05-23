@@ -20,7 +20,7 @@ interface NoticeModalProps {
 const NoticeModal: React.FC<NoticeModalProps> = ({ onClose }) => {
   const images = [
     {
-      src: "/adimage/notice6.png",
+      src: "/adimage/notice9.png",
       link: ""
     },
   ];
