@@ -15,15 +15,14 @@ import {
   UpTimeLeftType,
 } from "../../types/BusApi";
 import GetAllPredictTime from "./components/GetAllPredictTime/GetAllPredictTime";
-import NoticeModal from "./components/NoticeModal/NoticeModal";
 import AdBanner from "./components/AdBanner/AdBanner";
 import Shortcut from "../../components/Shortcut/Shortcut";
+import NoticeBar from "./components/NoticeBar/NoticeBar";
 
 const REFRESH_TIME = 4;
 
 const BusLocation: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"up" | "down">("up");
-  const [showNoticeModal, setShowNoticeModal] = useState(true);
 
   const [downStationData, setDownStationData] = useState<BusArrivalInfo[]>([]);
   const [upStationData, setUpStationData] = useState<BusArrivalInfo[]>([]);
@@ -81,14 +80,10 @@ const BusLocation: React.FC = () => {
 
   return (
     <Container>
-      {showNoticeModal && (
-        <NoticeModal onClose={() => setShowNoticeModal(false)} />
-      )}
-
       <Tabs activeTab={activeTab} onTabClick={setActiveTab} />
-
       <KakaoAdFit />
-
+      <NoticeBar />
+      
       <div style={{ margin: "10px 0", textAlign: "center" }}>
         {isFetching ? (
           <div style={{ color: "red" }}>데이터 갱신 중...</div>
