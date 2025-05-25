@@ -49,10 +49,7 @@ const StationMap: React.FC<StationMapProps> = ({
   // 인덱스별 버스 번호 모으기
   const busesAt: Record<number, string[]> = {};
   validBuses.forEach((b) => {
-    const idx =
-      direction === "up"
-        ? stations.length - 1 - b.location
-        : b.location;
+    const idx = stations.length - 1 - b.location
     if (!busesAt[idx]) busesAt[idx] = [];
     busesAt[idx].push(b.routeNo);
   });
