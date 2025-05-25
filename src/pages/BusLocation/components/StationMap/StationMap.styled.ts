@@ -1,4 +1,3 @@
-// StationMap.styled.ts
 import styled, { css, keyframes } from "styled-components";
 
 const ACCENT = "#3498db";
@@ -16,6 +15,20 @@ export const StationMapContainer = styled.div`
   border-radius: 16px;
   padding: 48px 16px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); */
+  position: relative;
+`;
+
+/** 우측 상단 남은 시간 배지 */
+export const TimerBadge = styled.div`
+  position: absolute;
+  top: 0;
+  right: 16px;
+  background: rgba(52, 152, 219, 0.1);
+  color: ${ACCENT};
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
 `;
 
 /** 제목 */
@@ -27,13 +40,13 @@ export const StationTitle = styled.h3`
   color: #333;
 `;
 
-/** 트랙: 높이 고정, flex로 슬롯 균등 분배 */
+/** 트랙: 높이 고정, 슬롯 균등 분배 */
 export const StationTrack = styled.div`
   position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 40px;       
+  height: 60px;
   margin-top: 32px;
   padding: 0 16px;
 `;
@@ -50,7 +63,7 @@ export const StationConnector = styled.div`
   z-index: 1;
 `;
 
-/** 슬롯 하나 */
+/** 슬롯 하나 (dot/arrow 위치 기준) */
 export const TrackItem = styled.div`
   flex: 1;
   position: relative;
@@ -59,7 +72,8 @@ export const TrackItem = styled.div`
 /** 도트+화살표 컨테이너 (z-2) */
 export const DotContainer = styled.div<{ isActive: boolean }>`
   position: absolute;
-  top: 50%; left: 50%;
+  top: 50%;
+  left: 50%;
   width: 24px;
   display: flex;
   flex-direction: column;
@@ -72,7 +86,8 @@ export const DotContainer = styled.div<{ isActive: boolean }>`
 
 /** 도트 (z-3) */
 export const StationDot = styled.div<{ isActive: boolean }>`
-  width: 24px; height: 24px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: ${({ isActive }) => (isActive ? ACCENT : "#fff")};
   border: 3px solid ${({ isActive }) => (isActive ? ACCENT : INACTIVE)};
@@ -86,7 +101,8 @@ export const StationDot = styled.div<{ isActive: boolean }>`
 
 /** 화살표 (z-3) */
 export const StationArrow = styled.div<{ isActive: boolean }>`
-  width: 0; height: 0;
+  width: 0;
+  height: 0;
   margin-top: 4px;
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
@@ -95,12 +111,12 @@ export const StationArrow = styled.div<{ isActive: boolean }>`
   z-index: 3;
 `;
 
-/** 레이블 행: 트랙 아래, flex 슬롯 균등 분배 */
+/** 레이블 행: 트랙 아래, 슬롯 균등 분배 */
 export const LabelRow = styled.div`
   display: flex;
   justify-content: space-between;
   padding: 0 16px;
-  margin-top: 8px;
+  /* margin-top: 8px; */
 `;
 
 /** 각 레이블 */
@@ -130,7 +146,7 @@ export const BadgeWrapper = styled.div`
   justify-content: center;
 `;
 
-/** 배지 그룹 */
+/** 배지 그룹 (세로 배치) */
 export const BadgeGroup = styled.div`
   display: flex;
   flex-direction: column;

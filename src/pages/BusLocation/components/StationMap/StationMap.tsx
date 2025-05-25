@@ -1,6 +1,7 @@
 import React from "react";
 import {
   StationMapContainer,
+  TimerBadge,
   StationTitle,
   StationTrack,
   StationConnector,
@@ -25,6 +26,7 @@ export interface BusArrivalInfo {
 interface StationMapProps {
   direction: "up" | "down";
   busData: BusArrivalInfo[];
+  secondsLeft: number;
 }
 
 const STATIONS: Record<"up" | "down", string[]> = {
@@ -32,15 +34,19 @@ const STATIONS: Record<"up" | "down", string[]> = {
   down: ["파란 지붕", "외대\n기숙사", "모현\n사거리", "외대\n사거리"],
 };
 
-const StationMap: React.FC<StationMapProps> = ({ direction, busData }) => {
+const StationMap: React.FC<StationMapProps> = ({
+  direction,
+  busData,
+  secondsLeft,
+}) => {
   const stations = STATIONS[direction];
 
-  // 유효 버스만
+  // 유효한 도착 정보만 필터
   const validBuses = busData.filter(
     (b) => b.location >= 0 && b.location < stations.length
   );
 
-  // 인덱스별 버스 모음
+  // 인덱스별 버스 번호 모으기
   const busesAt: Record<number, string[]> = {};
   validBuses.forEach((b) => {
     const idx =
@@ -53,15 +59,27 @@ const StationMap: React.FC<StationMapProps> = ({ direction, busData }) => {
 
   const hasBus = Object.keys(busesAt).length > 0;
 
+  var timeStr = "00:00";
+  // 남은 시간 mm:ss 포맷
+  if (secondsLeft <= 0) {
+    timeStr = "갱신 중...";
+  } else {
+    const m = Math.floor(secondsLeft / 60);
+    const s = secondsLeft % 60;
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    timeStr = `${pad(m)}:${pad(s)}`;
+  }
+
   return (
     <StationMapContainer>
+      <TimerBadge>{timeStr}</TimerBadge>
       <StationTitle>
         {direction === "up" ? "상행 노선" : "하행 노선"}
       </StationTitle>
 
       <StationTrack>
         <StationConnector />
-        {stations.map((name, idx) => {
+        {stations.map((_, idx) => {
           const active = !!busesAt[idx]?.length;
           return (
             <TrackItem key={idx}>
@@ -74,7 +92,7 @@ const StationMap: React.FC<StationMapProps> = ({ direction, busData }) => {
         })}
       </StationTrack>
 
-      {/* 레이블은 별도 행으로 분리 */}
+      {/* 레이블 행 */}
       <LabelRow>
         {stations.map((name, idx) => {
           const active = !!busesAt[idx]?.length;
