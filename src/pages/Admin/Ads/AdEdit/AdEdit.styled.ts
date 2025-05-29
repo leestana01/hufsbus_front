@@ -23,7 +23,7 @@ export const AdManagerItem = styled.div`
   transition: all 0.2s ease;
 
   &:before {
-    content: '⋮';
+    content: "⋮";
     position: absolute;
     left: 0.5rem;
     top: 50%;
@@ -72,7 +72,7 @@ export const AdManagerTitle = styled.div`
     border-radius: 4px;
     &:focus {
       outline: none;
-      border-color: #3498DB;
+      border-color: #3498db;
     }
   }
 `;
@@ -84,7 +84,7 @@ export const AdManagerLink = styled.div`
   padding: 0 3rem 0 2rem;
   font-size: 14px;
   color: #888888;
-  
+
   label {
     display: block;
     font-weight: bold;
@@ -101,7 +101,7 @@ export const AdManagerLink = styled.div`
     border-radius: 4px;
     &:focus {
       outline: none;
-      border-color: #3498DB;
+      border-color: #3498db;
     }
   }
 `;
@@ -164,7 +164,7 @@ export const AdTitle = styled.div`
     border-radius: 4px;
     &:focus {
       outline: none;
-      border-color: #3498DB;
+      border-color: #3498db;
     }
   }
 `;
@@ -177,7 +177,7 @@ export const AdLink = styled.div`
   padding: 0 3rem 0 2rem;
   font-size: 14px;
   color: #888888;
-  
+
   label {
     display: block;
     font-weight: bold;
@@ -194,7 +194,7 @@ export const AdLink = styled.div`
     border-radius: 4px;
     &:focus {
       outline: none;
-      border-color: #3498DB;
+      border-color: #3498db;
     }
   }
 `;
@@ -293,18 +293,18 @@ export const EditableField = styled.input`
   width: 100%;
   box-sizing: border-box;
   transition: all 0.2s ease;
-  
+
   &:focus {
     outline: none;
-    border-color: #3498DB;
+    border-color: #3498db;
   }
 `;
 
 // 파일 선택 버튼
 export const FileButton = styled.button`
   background: white;
-  color: #3498DB;
-  border: 1px solid #3498DB;
+  color: #3498db;
+  border: 1px solid #3498db;
   border-radius: 4px;
   padding: 0.3rem 0.5rem;
   margin-top: 0.6rem;
@@ -313,7 +313,7 @@ export const FileButton = styled.button`
 
   &:hover {
     background-color: rgba(52, 152, 219, 0.1);
-    color: #3498DB;
+    color: #3498db;
   }
 `;
 
@@ -326,9 +326,9 @@ export const ButtonGroup = styled.div`
   right: 1rem;
 `;
 
-// 수정버튼 
+// 수정버튼
 export const EditButton = styled.button`
-  background: #3498DB;
+  background: #3498db;
   color: white;
   border: none;
   border-radius: 4px;
@@ -341,7 +341,7 @@ export const EditButton = styled.button`
   }
 `;
 
-// 삭제버튼 
+// 삭제버튼
 export const DeleteButton = styled.button`
   background: #fd7070;
   color: white;

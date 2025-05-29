@@ -69,7 +69,7 @@ const AdList = () => {
   // const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // API 연동 시 사용할 코드
+    // API 연동 시 사용할 코드 - 우선 fetch 로 써둠 (axios 사용할거임)
     /* const fetchAdRequests = async () => {
       try {
         setIsLoading(true);

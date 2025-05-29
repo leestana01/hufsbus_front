@@ -251,6 +251,14 @@ const AdChatbot = () => {
                             ad.redirect_url
                           )}
                         </AdManagerLink>
+                        <AdManagerButtonGroup>
+                          <EditButton onClick={() => handleEdit(ad.id)}>
+                            {editingId === ad.id ? "완료" : "수정"}
+                          </EditButton>
+                          <DeleteButton onClick={() => handleDelete(ad.id)}>
+                            삭제
+                          </DeleteButton>
+                        </AdManagerButtonGroup>
                         <AdManagerFileContainer>
                           <AdManagerFileInfo>
                             <label>이미지</label>
@@ -267,14 +275,6 @@ const AdChatbot = () => {
                             파일 선택
                           </FileButton>
                         </AdManagerFileContainer>
-                        <AdManagerButtonGroup>
-                          <EditButton onClick={() => handleEdit(ad.id)}>
-                            {editingId === ad.id ? "완료" : "수정"}
-                          </EditButton>
-                          <DeleteButton onClick={() => handleDelete(ad.id)}>
-                            삭제
-                          </DeleteButton>
-                        </AdManagerButtonGroup>
                       </AdManagerItem>
                     )}
                   </Draggable>

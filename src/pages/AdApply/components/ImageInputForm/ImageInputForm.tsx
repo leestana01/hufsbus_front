@@ -1,62 +1,61 @@
-// 이미지 파일, 전달사항 컴포넌트
-
 import { useState } from "react";
 
-import { Title, ImageInputWrapper, ImageInput, ImageInputFormContainer } from "./ImageInputForm.styled";
+import {
+  Title,
+  ImageInputWrapper,
+  ImageInput,
+  ImageInputFormContainer,
+} from "./ImageInputForm.styled";
 
 const ImageInputForm = ({
-  setFileExtention, // 부모로 파일 확장자명 전달하기 위한 함수 prop 추가
+  setFile,
+  setFileExtention,
+  adType, // 광고 유형 받아옴
 }: {
-  setFileExtention: (file: string) => void; // 파일 확장자명 업데이트할 함수 prop (type: string)
+  setFile: (file: File) => void;
+  setFileExtention: (ext: string) => void;
+  adType: string;
 }) => {
-  const [fileName, setFileName] = useState("선택된 파일이 없습니다"); // 파일명 상태 "선택된 파일이 없습니다"로 초기화
+  const [fileName, setFileName] = useState("선택된 파일이 없습니다");
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
-    // 파일 미선택(undefined)시 대체 데이터
     if (!file) {
       setFileName("선택된 파일이 없습니다");
       return;
     }
 
-    // 파일 선택시 파일명 보여줌
     setFileName(file.name);
+    setFile(file); // 부모로 파일 객체 전달
 
-    // Magic Number 활용해 파일에서 확장자 추출
-    const reader = new FileReader(); // 입력한 파일 읽기 위한 FileReader 객체 생성
+    const reader = new FileReader();
     reader.onloadend = (e) => {
-      const arrayBuffer = e.target?.result as ArrayBuffer; // ArrayBuffer 형식으로 파일 읽어옴
-      if (arrayBuffer) {
-        const uint8Array = new Uint8Array(arrayBuffer).subarray(0, 4); // 파일의 앞 4바이트를 uint8Array로 반환
+      const arrayBuffer = e.target?.result as ArrayBuffer;
 
-        // 읽어온 4바이트 16진수로 변환 (FF D8 FF E0 형식)
+      if (arrayBuffer) {
+        const uint8Array = new Uint8Array(arrayBuffer).subarray(0, 4);
         const magicNumber = Array.from(uint8Array)
           .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
           .join(" ");
 
-        console.log("파일 매직 넘버: ", magicNumber); // 파일 매직 넘버 콘솔 확인용 (추후 삭제 가능)
-
-        // Magic Number로 파일 확장자 추출
         const detectedExt =
           getExtensionFromMagic(magicNumber) ||
-          file.name.split(".").pop() || // Magic Number로 찾지 못하면 파일명에서 추출 (apple.jpg.png인 경우 png가 추출됨)
-          "unknown"; // 추출 불가시 "unknown"
+          file.name.split(".").pop()?.toLowerCase() ||
+          "unknown";
 
-        console.log("실제 파일 확장자: ", detectedExt); // 파일 확장자 출력 콘솔 확인용 (추후 삭제 가능)
-
-        // 부모(AdApply.tsx)로 확장자명 전달
         setFileExtention(detectedExt);
       }
     };
+
     reader.readAsArrayBuffer(file.slice(0, 4));
   };
 
-  // 사용자가 입력한 파일에서 추출된 Magic Number를 미리 정의된 Magic Number와 비교하기 위한 함수
   const getExtensionFromMagic = (magic: string): string | null => {
     const magicMap: Record<string, string> = {
       "FF D8 FF E0": "jpg",
       "FF D8 FF E1": "jpg",
+      "FF D8 FF DB": "jpg",
       "89 50 4E 47": "png",
       "47 49 46 38": "gif",
     };
@@ -65,11 +64,21 @@ const ImageInputForm = ({
 
   return (
     <ImageInputFormContainer>
-      <Title>이미지 (360*100)</Title>
+      <Title>이미지 (360×100)</Title>
       <ImageInputWrapper>
         <ImageInput>
           찾아보기
-          <input type="file" onChange={handleFileChange} />
+          <input
+            type="file"
+            accept="image/*"
+            onClick={(e) => {
+              if (!adType) {
+                alert("이미지 파일 선택 전 먼저 광고 유형을 선택해주세요.");
+                e.preventDefault(); // 파일 선택창 열림 방지
+              }
+            }}
+            onChange={handleFileChange}
+          />
         </ImageInput>
         <div>{fileName}</div>
       </ImageInputWrapper>
