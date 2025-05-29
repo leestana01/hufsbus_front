@@ -31,7 +31,7 @@ import {
 } from "../AdEdit.styled";
 import AdminHome from "../../../components/AdminHome";
 import { HomeButtonContainer } from "../../../components/AdminHome.styled";
-// import axios from 'axios';
+import axiosInstance from "../../../../../server/axiosInstance";
 
 interface Ad {
   id: number;
@@ -55,32 +55,31 @@ const AdWeb = () => {
       try {
         setIsLoading(true);
         setError(null);
-        // const response = await axios.get<Ad[]>("url"); - 추후 엔드포인트 수정
-        // setAds(response.data);
-        
-        // 임시 데이터
-        setAds([
-          {
-            id: 1,
-            title: "웹 광고 제목 입니다",
-            redirect_url: "https://naver.com",
-            extension: "이미지를 선택해주세요",
-          },
-          {
-            id: 2,
-            title: "웹 광고 제목 입니다 2",
-            redirect_url: "https://google.com",
-            extension: "이미지를 선택해주세요",
-          },
-        ]);
+  
+        const response = await axiosInstance.get("/api/ads/web/submit");
+  
+        if (response.data.success) {
+          const adList = response.data.data
+            .filter((ad: any) => ad.confirmed === true) // 승인된 광고만
+            .map((ad: any) => ({
+              id: ad.id,
+              title: ad.title,
+              redirect_url: ad.redirectUrl,
+              extension: ad.imageUrl ? ad.imageUrl.split("/").pop() : "이미지 없음",
+            }));
+  
+          setAds(adList);
+        } else {
+          setError("광고 목록을 불러오는데 실패했습니다.");
+        }
       } catch (error) {
-        console.error('광고 목록 조회 실패:', error);
-        setError('광고 목록을 불러오는데 실패했습니다.');
+        console.error("광고 목록 조회 실패:", error);
+        setError("광고 목록을 불러오는데 실패했습니다.");
       } finally {
         setIsLoading(false);
       }
     };
-
+  
     fetchAds();
   }, []);
 

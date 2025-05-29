@@ -1,5 +1,5 @@
-// 관리자 웹 광고 승인 페이지
-// route : admin/ads/web/confirm/:id
+// 관리자 광고 승인 페이지 (웹, 카카오 통합)
+// route : admin/ads/:type/confirm/:id
 
 import axiosInstance from "../../../../server/axiosInstance";
 import { useState, useEffect } from "react";
@@ -71,8 +71,8 @@ const InfoItem: React.FC<InfoItemProps> = ({ label, value, isLink }) => {
   );
 };
 
-const AdWebConfirm = () => {
-  const { id } = useParams<{ id: string }>();
+const AdConfirm = () => {
+  const { id, type } = useParams<{ id: string; type: string }>();
   const navigate = useNavigate();
   const [adRequest, setAdRequest] = useState<AdRequest | null>(null);
   const [showApproveModal, setShowApproveModal] = useState(false);
@@ -91,10 +91,13 @@ const AdWebConfirm = () => {
     }, 300);
   };
 
+  // 광고 상세 조회
   useEffect(() => {
-    const fetchAdWebDetail = async () => {
+    const fetchAdDetail = async () => {
       try {
-        const response = await axiosInstance.get(`/api/ads/web/submit/${id}`);
+        const response = await axiosInstance.get(
+          `/api/ads/${type}/submit/${id}`
+        );
         if (response.data.success) {
           setAdRequest(response.data.data);
         } else {
@@ -105,70 +108,76 @@ const AdWebConfirm = () => {
       }
     };
 
-    fetchAdWebDetail();
-  }, [id]);
+    fetchAdDetail();
+  }, [id, type]);
 
+  // 광고 승인
   const handleApprove = async () => {
     if (!adRequest) return;
-
     setShowApproveModal(false);
-    // API 연동 시 사용할 코드
-    /* try {
-      await axios.post(`/api/ad-requests/${adRequest.id}/approve`);
-      setCompletionMessage("광고가 승인되었습니다.");
-      setShowCompletionModal(true);
-    } catch (error) {
-      console.error('광고 승인 실패:', error);
-      alert('광고 승인에 실패했습니다.');
-    } */
 
-    // 임시 처리
-    console.log("승인된 광고 번호:", adRequest.id);
-    setCompletionMessage("광고가 승인되었습니다.");
-    setShowCompletionModal(true);
-    setTimeout(() => {
-      navigate("/admin/ads");
-    }, 1500);
+    try {
+      const response = await axiosInstance.post(
+        `/api/ads/${type}/submit/${adRequest.id}/approve`
+      );
+      if (response.data.success) {
+        setCompletionMessage("광고가 승인되었습니다.");
+        setShowCompletionModal(true);
+      } else {
+        alert("광고 승인에 실패했습니다: " + response.data.message);
+      }
+    } catch (error) {
+      console.error("광고 승인 실패:", error);
+      alert("광고 승인에 실패했습니다.");
+    }
   };
 
+  // 광고 거절
   const handleReject = async () => {
     if (!adRequest) return;
-
     setShowRejectModal(false);
 
     try {
-      await axiosInstance.post(`/api/ads/web/submit/${adRequest.id}/reject`);
-
+      await axiosInstance.post(
+        `/api/ads/${type}/submit/${adRequest.id}/reject`
+      );
       setCompletionMessage("광고가 거절되었습니다.");
       setShowCompletionModal(true);
-
-      setTimeout(() => {
-        setShowCompletionModal(true);
-      }, 50);
-
-      // 자동으로 이동하는 기능 - 원하면 주석 해제 (완료 메시지 잠시 보여준 뒤 목록 페이지로 이동)
-      // setTimeout(() => {
-      //   navigate("/admin/ads/web"); // WebAdList로 라우팅
-      // }, 3000);
     } catch (error) {
       console.error("광고 거절 실패:", error);
       alert("광고 거절에 실패했습니다.");
     }
   };
 
-  // 데이터 로딩 처리 (임시)
-  if (!adRequest) {
-    return <div>Loading...</div>;
-  }
-
   const getAdTypeLabel = (type: string) => {
     return type === "banner" ? "팝업 광고" : "챗봇 광고";
   };
 
+  if (!adRequest) {
+    return <div>Loading...</div>;
+  }
+
+  const handleCloseCompletionModal = () => {
+    setShowCompletionModal(false);
+    // type이 'web'이면 웹 광고 목록, 'kakao'면 카카오 광고 목록으로 이동
+    if (type === "kakao") {
+      navigate("/admin/ads/kakao");
+    } else {
+      navigate("/admin/ads/web");
+    }
+  };
+
+  const titleMap: Record<string, string> = {
+    web: "웹 광고 승인",
+    kakao: "챗봇 광고 승인",
+  };
+
+  const title = type && titleMap[type] ? titleMap[type] : "광고 승인";
+
   return (
     <TitleContainer>
       <HomeButtonContainer>
-        <ShortcutTitle>광고 승인</ShortcutTitle>
+        <ShortcutTitle>{title}</ShortcutTitle>
         <AdminHome />
       </HomeButtonContainer>
       <AdInfoContainer>
@@ -223,6 +232,25 @@ const AdWebConfirm = () => {
         </Modal>
       )}
 
+      {showCompletionModal && (
+        <Modal>
+          <ModalContent>
+            <ModalHeader>
+              <h3>완료</h3>
+              <CloseButton onClick={() => setShowCompletionModal(false)}>
+                &times;
+              </CloseButton>
+            </ModalHeader>
+            <p>{completionMessage}</p>
+            <ModalButtons>
+              <Button variant="primary" onClick={handleCloseCompletionModal}>
+                확인
+              </Button>
+            </ModalButtons>
+          </ModalContent>
+        </Modal>
+      )}
+
       {showRejectModal && (
         <Modal isClosing={isClosing}>
           <ModalContent isClosing={isClosing}>
@@ -256,13 +284,7 @@ const AdWebConfirm = () => {
             </ModalHeader>
             <p>{completionMessage}</p>
             <ModalButtons>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  setShowCompletionModal(false);
-                  navigate("/admin/ads/web"); // 확인버튼 누르면 목록으로 이동
-                }}
-              >
+              <Button variant="primary" onClick={handleCloseCompletionModal}>
                 확인
               </Button>
             </ModalButtons>
@@ -273,4 +295,4 @@ const AdWebConfirm = () => {
   );
 };
 
-export default AdWebConfirm;
+export default AdConfirm;

@@ -1,8 +1,8 @@
-// 관리자 웹 광고 요청 목록 페이지
-// route : /admin/ads/web
+// 관리자 광고 요청 목록 페이지 (웹 & 카카오 통합)
+// route : /admin/ads/:type
 
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { TitleContainer, AdListContainer, AdItem } from "./AdList.styled";
 import { ShortcutTitle } from "../../../../components/Shortcut/Shortcut.styled";
 import { HomeButtonContainer } from "../../components/AdminHome.styled";
@@ -14,14 +14,15 @@ interface AdRequestType {
   title: string;
 }
 
-const WebAdList = () => {
+const AdList = () => {
   const navigate = useNavigate();
+  const { type } = useParams<{ type: string }>(); // type: 'web' or 'kakao'
   const [adRequests, setAdRequests] = useState<AdRequestType[]>([]);
 
   useEffect(() => {
     const fetchAdRequests = async () => {
       try {
-        const response = await axiosInstance.get("/api/ads/web/submit");
+        const response = await axiosInstance.get(`/api/ads/${type}/submit`);
         if (response.data.success) {
           setAdRequests(response.data.data);
         } else {
@@ -32,17 +33,28 @@ const WebAdList = () => {
       }
     };
 
-    fetchAdRequests();
-  }, []);
+    if (type === "web" || type === "kakao") {
+      fetchAdRequests();
+    } else {
+      console.error("잘못된 광고 타입입니다:", type);
+    }
+  }, [type]);
 
   const handleAdClick = (id: string) => {
-    navigate(`/admin/ads/web/confirm/${id}`);
+    navigate(`/admin/ads/${type}/confirm/${id}`);
   };
+
+  const titleMap: Record<string, string> = {
+    web: "웹 광고 요청 목록",
+    kakao: "챗봇 광고 요청 목록",
+  };
+
+  const title = type && titleMap[type] ? titleMap[type] : "광고 요청 목록";
 
   return (
     <TitleContainer>
       <HomeButtonContainer>
-        <ShortcutTitle>웹 광고 요청 목록</ShortcutTitle>
+        <ShortcutTitle>{title}</ShortcutTitle>
         <AdminHome />
       </HomeButtonContainer>
       <AdListContainer>
@@ -62,4 +74,4 @@ const WebAdList = () => {
   );
 };
 
-export default WebAdList;
+export default AdList;
