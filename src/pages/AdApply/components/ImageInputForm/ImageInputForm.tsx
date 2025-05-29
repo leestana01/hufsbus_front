@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import {
   Title,
@@ -11,12 +11,20 @@ const ImageInputForm = ({
   setFile,
   setFileExtention,
   adType, // 광고 유형 받아옴
+  resetForm, // 이미지 url 초기화를 위한 값
 }: {
   setFile: (file: File) => void;
   setFileExtention: (ext: string) => void;
   adType: string;
+  resetForm: boolean;
 }) => {
   const [fileName, setFileName] = useState("선택된 파일이 없습니다");
+
+  useEffect(() => {
+    if (resetForm) {
+      setFileName("선택된 파일이 없습니다");
+    }
+  }, [resetForm]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

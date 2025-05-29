@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Title } from "../ImageInputForm/ImageInputForm.styled";
 import {
   AdDrationWrapper,
@@ -6,15 +6,19 @@ import {
   CheckDuration,
 } from "./AdDuration.styled";
 
+// 광고 개제 기간 props
 interface AdDurationProps {
   setDuration: (duration: number) => void;
+  duration: number;
 }
 
-const AdDuration = ({ setDuration }: AdDurationProps) => {
-
-// 체크박스 state
+const AdDuration = ({ setDuration, duration }: AdDurationProps) => {
+  // 체크박스 state
   const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
 
+  useEffect(() => {
+    setSelectedDuration(duration); // props 변경 시 반영
+  }, [duration]);
   // 체크박스 클릭시 호출
   const handleDurationChange = (duration: number) => {
     setSelectedDuration(duration); // 선택된 광고 개월 수 state에 저장
