@@ -14,8 +14,13 @@ const Admin = () => {
         <TitleContainer>
             <ShortcutTitle>관리자 페이지</ShortcutTitle>
             <ButtonContainer>
-                <NavButton onClick={() => navigate('/admin/ads')}>
-                    광고 요청 목록
+                <NavButton onClick={() => navigate('/admin/ads/web')}>
+                    {/* 웹 광고 승인, 거절하는 곳으로 이동*/}
+                    웹 광고 요청 목록
+                </NavButton>
+                <NavButton onClick={() => navigate('/admin/ads/kakao')}> 
+                    {/* 챗봇 광고 승인, 거절하는 곳으로 이동*/}
+                    챗봇 광고 요청 목록 
                 </NavButton>
                 <NavButton onClick={() => navigate('/admin/web')}>
                     Web 광고 게시 / 수정

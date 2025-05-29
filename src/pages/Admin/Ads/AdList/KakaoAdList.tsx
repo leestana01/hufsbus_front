@@ -1,5 +1,5 @@
-// 관리자 광고 요청 목록 페이지
-// route : /admin/ads
+// 관리자 카카오 (챗봇) 광고 요청 목록 페이지
+// route : /admin/ads/kakao
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -7,7 +7,7 @@ import { TitleContainer, AdListContainer, AdItem } from "./AdList.styled";
 import { ShortcutTitle } from "../../../../components/Shortcut/Shortcut.styled";
 import { HomeButtonContainer } from "../../components/AdminHome.styled";
 import AdminHome from "../../components/AdminHome";
-// import axios from 'axios';
+import axiosInstance from "../../../../server/axiosInstance";
 
 // API 연동 시 사용할 타입
 interface AdRequestType {
@@ -62,7 +62,7 @@ export const AdRequestContext = {
   },
 };
 
-const AdList = () => {
+const KakaoAdList = () => {
   const navigate = useNavigate();
   const [adRequests, setAdRequests] = useState<AdRequestType[]>(mockData);
   // const [isLoading, setIsLoading] = useState(false);
@@ -91,27 +91,12 @@ const AdList = () => {
   }, []);
 
   const handleAdClick = (id: number) => {
-    navigate(`/admin/ads/confirm/${id}`);
+    navigate(`/admin/ads/confirm/${id}`); // 
   };
-
-  // API 연동 시 사용할 로딩 및 에러 처리
-  /* if (isLoading) {
-    return <div>로딩 중...</div>;
-  }
-
-  if (error) {
-    return (
-      <TitleContainer>
-        <ShortcutTitle>광고 요청 목록</ShortcutTitle>
-        <div style={{ color: 'red', marginTop: '20px' }}>{error}</div>
-      </TitleContainer>
-    );
-  } */
-
   return (
     <TitleContainer>
       <HomeButtonContainer>
-        <ShortcutTitle>광고 요청 목록</ShortcutTitle>
+        <ShortcutTitle>카카오 광고 요청 목록</ShortcutTitle>
         <AdminHome />
       </HomeButtonContainer>
       <AdListContainer>
@@ -131,4 +116,4 @@ const AdList = () => {
   );
 };
 
-export default AdList;
+export default KakaoAdList;

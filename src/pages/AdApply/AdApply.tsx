@@ -104,6 +104,9 @@ const AdApply = () => {
 
       setImageFile(null);
       setResetContentInput(true); // 초기화 신호 전달
+
+      // 100ms 정도 후 false로 다시 바꿔서 다음 입력에 반응하도록 함 
+  setTimeout(() => setResetContentInput(false), 100);
     } catch (err) {
       console.error("Error:", err);
       alert("광고 접수에 실패했습니다.");
