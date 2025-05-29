@@ -18,10 +18,12 @@ const AdList = () => {
   const navigate = useNavigate();
   const { type } = useParams<{ type: string }>(); // type: 'web' or 'kakao'
   const [adRequests, setAdRequests] = useState<AdRequestType[]>([]);
+  const [isLoading, setIsLoading] = useState(true); // 로딩 state
 
   useEffect(() => {
     const fetchAdRequests = async () => {
       try {
+        setIsLoading(true);
         const response = await axiosInstance.get(`/api/ads/${type}/submit`);
         if (response.data.success) {
           setAdRequests(response.data.data);
@@ -30,6 +32,8 @@ const AdList = () => {
         }
       } catch (error) {
         console.error("광고 요청 목록 조회 실패:", error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -58,7 +62,10 @@ const AdList = () => {
         <AdminHome />
       </HomeButtonContainer>
       <AdListContainer>
-        {adRequests.length === 0 ? (
+        {/* 광고 목록 로딩 시 "요청받은 광고가 없습니다" 잠깐 보이는 현상 방지를 위한 로직*/}
+        {isLoading ? (
+          <div style={{ textAlign: "center", padding: "20px" }}></div>
+        ) : adRequests.length === 0 ? (
           <div style={{ textAlign: "center", padding: "20px" }}>
             요청받은 광고가 없습니다.
           </div>

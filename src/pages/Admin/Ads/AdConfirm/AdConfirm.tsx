@@ -25,10 +25,8 @@ import {
   Button,
 } from "./AdConfirm.styled";
 import { ShortcutTitle } from "../../../../components/Shortcut/Shortcut.styled";
-// import { AdRequestContext } from "../AdList/KakaoAdList";
 import AdminHome from "../../components/AdminHome";
 import { HomeButtonContainer } from "../../components/AdminHome.styled";
-// import axios from 'axios';
 
 interface AdRequest {
   id: number;
@@ -49,22 +47,38 @@ interface InfoItemProps {
   isLink?: boolean;
 }
 
+// 리다이렉트 url 유효성 검사
+const isValidUrl = (url: string) => {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch (_) {
+    return false;
+  }
+};
+
 const InfoItem: React.FC<InfoItemProps> = ({ label, value, isLink }) => {
+  const stringValue = String(value);
+
+  const handleClick = () => {
+    if (isValidUrl(stringValue)) {
+      window.open(stringValue, "_blank");
+    } else {
+      alert("유효하지 않은 URL입니다.");
+    }
+  };
+
   return (
     <InfoItemContainer>
       <InfoLabel>{label}</InfoLabel>
       <InfoValue>
         {isLink ? (
           <>
-            <RedirectButton
-              onClick={() => window.open(value as string, "_blank")}
-            >
-              이동해보기
-            </RedirectButton>{" "}
-            {value}
+            <RedirectButton onClick={handleClick}>이동해보기</RedirectButton>{" "}
+            {stringValue}
           </>
         ) : (
-          value
+          stringValue
         )}
       </InfoValue>
     </InfoItemContainer>

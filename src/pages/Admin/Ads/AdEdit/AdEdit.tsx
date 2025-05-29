@@ -1,9 +1,10 @@
-// 관리자 - Chatbot 광고 게시 / 수정 페이지
-// route : /admin/ads/chatbot
+// 관리자 - 광고 게시 / 수정 페이지 (Web & Kakao 통합)
+// route : /admin/ads/:type/edit
 
 import { useState, useRef, useEffect } from "react";
-import { TitleContainer } from "../../AdList/AdList.styled";
-import { ShortcutTitle } from "../../../../../components/Shortcut/Shortcut.styled";
+import { useParams } from "react-router-dom";
+import { TitleContainer } from "../AdList/AdList.styled";
+import { ShortcutTitle } from "../../../../components/Shortcut/Shortcut.styled";
 import type {
   DropResult,
   DroppableProvided,
@@ -28,10 +29,10 @@ import {
   ModalButtons,
   Button,
   EditableField,
-} from "../AdEdit.styled";
-import { HomeButtonContainer } from "../../../components/AdminHome.styled";
-import AdminHome from "../../../components/AdminHome";
-// import axios from 'axios';
+} from "./AdEdit.styled";
+import AdminHome from "../../components/AdminHome";
+import { HomeButtonContainer } from "../../components/AdminHome.styled";
+import axiosInstance from "../../../../server/axiosInstance";
 
 interface Ad {
   id: number;
@@ -40,7 +41,8 @@ interface Ad {
   extension: string;
 }
 
-const AdChatbot = () => {
+const AdEdit = () => {
+  const { type } = useParams<{ type: string }>();
   const [ads, setAds] = useState<Ad[]>([]);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
@@ -52,27 +54,31 @@ const AdChatbot = () => {
   // API: 광고 목록 조회
   useEffect(() => {
     const fetchAds = async () => {
+      if (type !== "web" && type !== "kakao") {
+        setError("잘못된 광고 타입입니다.");
+        return;
+      }
+
       try {
         setIsLoading(true);
         setError(null);
-        // const response = await axios.get<Ad[]>("url"); - 추후 엔드포인트 수정
-        // setAds(response.data);
 
-        // 임시 데이터
-        setAds([
-          {
-            id: 1,
-            title: "챗봇 광고 제목 입니다",
-            redirect_url: "https://naver.com",
-            extension: "이미지를 선택해주세요",
-          },
-          {
-            id: 2,
-            title: "챗봇 광고 제목 입니다 2",
-            redirect_url: "https://google.com",
-            extension: "이미지를 선택해주세요",
-          },
-        ]);
+        const response = await axiosInstance.get(`/api/${type}/ads`);
+
+        if (response.data.success) {
+          const adList = response.data.data.map((ad: any) => ({
+            id: ad.id,
+            title: ad.title,
+            redirect_url: ad.redirectUrl,
+            extension: ad.imageUrl
+              ? ad.imageUrl.split("/").pop()
+              : "이미지 없음",
+          }));
+
+          setAds(adList);
+        } else {
+          setError("광고 목록을 불러오는데 실패했습니다.");
+        }
       } catch (error) {
         console.error("광고 목록 조회 실패:", error);
         setError("광고 목록을 불러오는데 실패했습니다.");
@@ -82,41 +88,23 @@ const AdChatbot = () => {
     };
 
     fetchAds();
-  }, []);
+  }, [type]);
 
   const handleDragEnd = async (result: DropResult) => {
     if (!result.destination) return;
-
     const items = Array.from(ads);
     const [reorderedItem] = items.splice(result.source.index, 1);
     items.splice(result.destination.index, 0, reorderedItem);
-
     setAds(items);
-
-    // API: 광고 순서 업데이트
-    try {
-      // const orderData = items.map((ad, index) => ({
-      //   id: ad.id,
-      //   order: index
-      // }));
-      // await axios.put('/api/ads/chatbot/order', orderData);
-    } catch (error) {
-      console.error("순서 업데이트 실패:", error);
-      // 실패 시 원래 순서로 복구
-      setAds(ads);
-    }
+    // API 연동 필요 시 주석 해제 및 수정
   };
 
-  const handleDelete = (id: number) => {
-    setDeleteId(id);
-  };
+  const handleDelete = (id: number) => setDeleteId(id);
 
   const confirmDelete = async () => {
     if (deleteId === null) return;
-
     try {
-      // API: 광고 삭제
-      // await axios.delete(`/api/ads/chatbot/${deleteId}`); - 추후 엔드포인트 수정
+      // await axiosInstance.delete(`/api/${type}/ads/${deleteId}`);
       setAds(ads.filter((ad) => ad.id !== deleteId));
       setDeleteId(null);
       setShowCompletionModal(true);
@@ -127,11 +115,7 @@ const AdChatbot = () => {
   };
 
   const handleEdit = (id: number) => {
-    if (editingId === id) {
-      setEditingId(null);
-    } else {
-      setEditingId(id);
-    }
+    setEditingId(editingId === id ? null : id);
   };
 
   const handleSave = async (id: number, field: keyof Ad, value: string) => {
@@ -139,44 +123,27 @@ const AdChatbot = () => {
       ad.id === id ? { ...ad, [field]: value } : ad
     );
     setAds(updatedAds);
-
     try {
-      // API: 광고 정보 업데이트
-      // await axios.put(`/api/ads/chatbot/${id}`, { - 추후 엔드포인트 수정
-      //   [field]: value
-      // });
+      // await axiosInstance.put(`/api/${type}/ads/${id}`, { [field]: value });
     } catch (error) {
       console.error("광고 정보 업데이트 실패:", error);
-      // 실패 시 원래 값으로 복구
       setAds(ads);
     }
   };
 
   const handleFileSelect = (id: number) => {
     const fileInput = fileInputRefs.current[id];
-    if (fileInput) {
-      fileInput.click();
-    }
+    fileInput?.click();
   };
 
   const handleFileChange = async (
     id: number,
-    event: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const file = event.target.files?.[0];
+    const file = e.target.files?.[0];
     if (!file) return;
-
     try {
-      // API: 이미지 업로드 - 추후 엔드포인트 수정
-      // const formData = new FormData();
-      // formData.append('image', file);
-      // const response = await axios.post(`/api/ads/chatbot/${id}/image`, formData, {
-      //   headers: {
-      //     'Content-Type': 'multipart/form-data'
-      //   }
-      // });
-
-      // 임시 처리
+      // 이미지 업로드 API 호출
       setAds(
         ads.map((ad) => (ad.id === id ? { ...ad, extension: file.name } : ad))
       );
@@ -186,18 +153,18 @@ const AdChatbot = () => {
     }
   };
 
-  if (isLoading) {
-    return <div>로딩 중...</div>;
-  }
+  if (isLoading) return <div>로딩 중...</div>;
+  if (error) return <div style={{ color: "red" }}>{error}</div>;
 
-  if (error) {
-    return <div style={{ color: "red" }}>{error}</div>;
-  }
+  const titleMap: Record<string, string> = {
+    web: "Web 광고 게시 / 수정",
+    kakao: "챗봇 광고 게시 / 수정",
+  };
 
   return (
     <TitleContainer>
       <HomeButtonContainer>
-        <ShortcutTitle>Chatbot 광고 게시 / 수정</ShortcutTitle>
+        <ShortcutTitle>{titleMap[type || ""] || "광고 관리"}</ShortcutTitle>
         <AdminHome />
       </HomeButtonContainer>
       <AdManagerContainer>
@@ -226,7 +193,6 @@ const AdChatbot = () => {
                               onChange={(e) =>
                                 handleSave(ad.id, "title", e.target.value)
                               }
-                              placeholder="광고 제목"
                             />
                           ) : (
                             ad.title
@@ -245,20 +211,11 @@ const AdChatbot = () => {
                                   e.target.value
                                 )
                               }
-                              placeholder="광고 링크"
                             />
                           ) : (
                             ad.redirect_url
                           )}
                         </AdManagerLink>
-                        <AdManagerButtonGroup>
-                          <EditButton onClick={() => handleEdit(ad.id)}>
-                            {editingId === ad.id ? "완료" : "수정"}
-                          </EditButton>
-                          <DeleteButton onClick={() => handleDelete(ad.id)}>
-                            삭제
-                          </DeleteButton>
-                        </AdManagerButtonGroup>
                         <AdManagerFileContainer>
                           <AdManagerFileInfo>
                             <label>이미지</label>
@@ -275,6 +232,14 @@ const AdChatbot = () => {
                             파일 선택
                           </FileButton>
                         </AdManagerFileContainer>
+                        <AdManagerButtonGroup>
+                          <EditButton onClick={() => handleEdit(ad.id)}>
+                            {editingId === ad.id ? "완료" : "수정"}
+                          </EditButton>
+                          <DeleteButton onClick={() => handleDelete(ad.id)}>
+                            삭제
+                          </DeleteButton>
+                        </AdManagerButtonGroup>
                       </AdManagerItem>
                     )}
                   </Draggable>
@@ -331,4 +296,4 @@ const AdChatbot = () => {
   );
 };
 
-export default AdChatbot;
+export default AdEdit;

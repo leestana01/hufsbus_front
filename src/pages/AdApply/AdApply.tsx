@@ -24,7 +24,7 @@ const AdApply = () => {
     applicantPhone: "", // 신청자 전화번호
     email: "", // 이메일
     redirectUrl: "", // 리다이렉트 url
-    imageUrl: "https://example.com/kakao.jpg", // 임시 데이터
+    imageUrl: "", 
     contentForManager: "", // 검토자가 참고할만한 사항
     duration: 0, // 광고 게재 기간
     content: "", // 카카오 광고만 해당하는 값 - 광고 메시지
