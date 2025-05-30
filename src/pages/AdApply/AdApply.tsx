@@ -93,7 +93,7 @@ const AdApply = () => {
       await submitAd(updatedForm.type, payload);
       alert("광고 접수가 완료되었습니다.");
 
-      // ✅ 5. 초기화
+      // 접수 후 입력 폼 초기화
       setForm({
         type: "",
         title: "",
