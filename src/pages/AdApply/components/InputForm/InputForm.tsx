@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { InputArea } from "./InputForm.styled";
 
 // props 설정하여 재사용

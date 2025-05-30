@@ -105,12 +105,9 @@ const AdEdit = () => {
   // 광고 수정 함수
   const handleEdit = async (id: number) => {
     if (editingId === id) {
-      // 완료 버튼 클릭 시
       const adToUpdate = ads.find((ad) => ad.id === id);
-
       if (!adToUpdate || (type !== "web" && type !== "kakao")) return;
 
-      // 수정사항 비교
       const isChanged =
         !editingBackup ||
         editingBackup.title !== adToUpdate.title ||
@@ -118,31 +115,37 @@ const AdEdit = () => {
         editingBackup.imageUrl !== adToUpdate.imageUrl;
 
       if (!isChanged) {
-        // 변경사항 없으면 PUT 요청 안 보내고 편집 종료
         setEditingId(null);
         setEditingBackup(null);
         return;
       }
 
-      const payload = {
-        id: adToUpdate.id,
-        title: adToUpdate.title,
-        redirectUrl: adToUpdate.redirectUrl,
-        imageUrl: adToUpdate.imageUrl,
-      };
+      const payload = [
+        {
+          id: adToUpdate.id,
+          title: adToUpdate.title,
+          redirectUrl: adToUpdate.redirectUrl,
+          imageUrl: adToUpdate.imageUrl,
+        },
+      ];
 
       try {
-        await axiosInstance.put(`/api/${type}/ads/bulk`, [payload]);
-        alert("광고가 수정되었습니다.");
-      } catch (error) {
+        const response = await axiosInstance.put(
+          `/api/${type}/ads/bulk`,
+          payload
+        );
+        if (response.data.success) {
+          alert("광고가 수정되었습니다.");
+          setEditingId(null);
+          setEditingBackup(null);
+        } else {
+          setError("광고 수정에 실패했습니다: " + response.data.message);
+        }
+      } catch (error: any) {
         console.error("광고 수정 실패:", error);
         setError("광고 수정에 실패했습니다.");
       }
-
-      setEditingId(null);
-      setEditingBackup(null);
     } else {
-      // 수정 모드 진입 시 현재 광고 (ad) 백업해둠
       const currentAd = ads.find((ad) => ad.id === id) ?? null;
       setEditingBackup(currentAd ? { ...currentAd } : null);
       setEditingId(id);
@@ -173,21 +176,52 @@ const AdEdit = () => {
     }
   };
 
+  // 파일 선택 함수
   const handleFileSelect = (id: number) => {
     const fileInput = fileInputRefs.current[id];
     fileInput?.click();
   };
 
+  // 파일 변경 함수
   const handleFileChange = async (
     id: number,
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || (type !== "web" && type !== "kakao")) return;
+
     try {
-      const fakeUrl = URL.createObjectURL(file); // 실제 업로드 전 미리보기
+      const extension = file.name.split(".").pop() || "png";
+      const byteSize = file.size;
+      const imageResponse = await axiosInstance.post(
+        "/api/s3/presigned-url/image",
+        {
+          type,
+          extension,
+          byteSize,
+        }
+      );
+
+      const { presignedUrl, imageUrl: uploadedUrl } = imageResponse.data;
+
+      if (!presignedUrl || !uploadedUrl) {
+        throw new Error("presignedUrl 또는 imageUrl이 응답에 없습니다.");
+      }
+
+      // 이미지 PUT 업로드
+      await fetch(presignedUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": file.type,
+        },
+        body: file,
+      });
+
+      // S3 imageUrl로 상태 업데이트
       setAds((prevAds) =>
-        prevAds.map((ad) => (ad.id === id ? { ...ad, imageUrl: fakeUrl } : ad))
+        prevAds.map((ad) =>
+          ad.id === id ? { ...ad, imageUrl: uploadedUrl } : ad
+        )
       );
     } catch (error) {
       console.error("이미지 업로드 실패:", error);
