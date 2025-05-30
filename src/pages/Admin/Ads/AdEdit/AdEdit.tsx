@@ -1,4 +1,4 @@
-// 관리자 - 광고 게시 / 수정 페이지 (Web & Kakao 통합)
+// 관리자 - 승인된 광고 게시 / 수정 페이지 (웹 & 카카오 통합)
 // route : /admin/ads/:type/edit
 
 import { useState, useRef, useEffect } from "react";
@@ -37,8 +37,8 @@ import axiosInstance from "../../../../server/axiosInstance";
 interface Ad {
   id: number;
   title: string;
-  redirect_url: string;
-  extension: string;
+  redirectUrl: string;
+  imageUrl: string;
 }
 
 const AdEdit = () => {
@@ -47,46 +47,45 @@ const AdEdit = () => {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingBackup, setEditingBackup] = useState<Ad | null>(null); // 수정 시 임시로 데이터 저장
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRefs = useRef<{ [key: number]: HTMLInputElement | null }>({});
 
-  // API: 광고 목록 조회
-  useEffect(() => {
-    const fetchAds = async () => {
-      if (type !== "web" && type !== "kakao") {
-        setError("잘못된 광고 타입입니다.");
-        return;
-      }
+  // 광고 목록 조회
+  const fetchAds = async () => {
+    if (type !== "web" && type !== "kakao") {
+      setError("잘못된 광고 타입입니다.");
+      return;
+    }
 
-      try {
-        setIsLoading(true);
-        setError(null);
+    try {
+      setIsLoading(true);
+      setError(null);
 
-        const response = await axiosInstance.get(`/api/${type}/ads`);
+      const response = await axiosInstance.get(`/api/${type}/ads/list`);
 
-        if (response.data.success) {
-          const adList = response.data.data.map((ad: any) => ({
-            id: ad.id,
-            title: ad.title,
-            redirect_url: ad.redirectUrl,
-            extension: ad.imageUrl
-              ? ad.imageUrl.split("/").pop()
-              : "이미지 없음",
-          }));
-
-          setAds(adList);
-        } else {
-          setError("광고 목록을 불러오는데 실패했습니다.");
-        }
-      } catch (error) {
-        console.error("광고 목록 조회 실패:", error);
+      if (response.data.success) {
+        const ads: Ad[] = response.data.data.map((ad: any) => ({
+          id: ad.id,
+          title: ad.title ?? "(제목 없음)", // 에러 방지
+          redirectUrl: ad.redirectUrl ?? "(링크 없음)", // 에러 방지
+          imageUrl: ad.imageUrl ?? "",
+        }));
+        setAds(ads);
+      } else {
         setError("광고 목록을 불러오는데 실패했습니다.");
-      } finally {
-        setIsLoading(false);
       }
-    };
+    } catch (err) {
+      console.error("광고 목록 조회 실패:", err);
+      setError("광고 목록을 불러오는데 실패했습니다.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  // 승인받은 광고 리스트 호출
+  useEffect(() => {
     fetchAds();
   }, [type]);
 
@@ -96,26 +95,61 @@ const AdEdit = () => {
     const [reorderedItem] = items.splice(result.source.index, 1);
     items.splice(result.destination.index, 0, reorderedItem);
     setAds(items);
-    // API 연동 필요 시 주석 해제 및 수정
   };
 
-  const handleDelete = (id: number) => setDeleteId(id);
+  const handleDelete = (id: number) => {
+    // console.log("삭제할 광고 ID:", id);
+    setDeleteId(id);
+  };
 
-  const confirmDelete = async () => {
-    if (deleteId === null) return;
-    try {
-      // await axiosInstance.delete(`/api/${type}/ads/${deleteId}`);
-      setAds(ads.filter((ad) => ad.id !== deleteId));
-      setDeleteId(null);
-      setShowCompletionModal(true);
-    } catch (error) {
-      console.error("광고 삭제 실패:", error);
-      setError("광고 삭제에 실패했습니다.");
+  // 광고 수정 함수
+  const handleEdit = async (id: number) => {
+    if (editingId === id) {
+      // 완료 버튼 클릭 시
+      const adToUpdate = ads.find((ad) => ad.id === id);
+      const priority = ads.findIndex((ad) => ad.id === id);
+
+      if (!adToUpdate || (type !== "web" && type !== "kakao")) return;
+
+      // 수정사항 비교
+      const isChanged =
+        !editingBackup ||
+        editingBackup.title !== adToUpdate.title ||
+        editingBackup.redirectUrl !== adToUpdate.redirectUrl ||
+        editingBackup.imageUrl !== adToUpdate.imageUrl;
+
+      if (!isChanged) {
+        // 변경사항 없으면 PUT 요청 안 보내고 편집 종료
+        setEditingId(null);
+        setEditingBackup(null);
+        return;
+      }
+
+      const payload = {
+        id: adToUpdate.id,
+        title: adToUpdate.title,
+        redirectUrl: adToUpdate.redirectUrl,
+        imageUrl: adToUpdate.imageUrl,
+        content: "-", // 임시 content
+        priority: priority,
+      };
+
+      try {
+        await axiosInstance.put(`/api/${type}/ads/bulk`, [payload]);
+        alert("광고가 수정되었습니다.");
+      } catch (error) {
+        console.error("광고 수정 실패:", error);
+        setError("광고 수정에 실패했습니다.");
+      }
+
+      setEditingId(null);
+      setEditingBackup(null);
+    } else {
+      // 수정 모드 진입 시 현재 광고 (ad) 백업해둠
+      const currentAd = ads.find((ad) => ad.id === id) ?? null;
+      setEditingBackup(currentAd ? { ...currentAd } : null);
+      setEditingId(id);
     }
-  };
-
-  const handleEdit = (id: number) => {
-    setEditingId(editingId === id ? null : id);
   };
 
   const handleSave = async (id: number, field: keyof Ad, value: string) => {
@@ -123,11 +157,22 @@ const AdEdit = () => {
       ad.id === id ? { ...ad, [field]: value } : ad
     );
     setAds(updatedAds);
+  };
+
+  // 광고 삭제 함수
+  const confirmDelete = async () => {
+    const id = deleteId;
+
+    if (id === null || (type !== "web" && type !== "kakao")) return;
+
     try {
-      // await axiosInstance.put(`/api/${type}/ads/${id}`, { [field]: value });
+      await axiosInstance.delete(`/api/${type}/ads/${id}`);
+      setAds((prevAds) => prevAds.filter((ad) => ad.id !== id));
+      setDeleteId(null);
+      setShowCompletionModal(true);
     } catch (error) {
-      console.error("광고 정보 업데이트 실패:", error);
-      setAds(ads);
+      console.error("광고 삭제 실패:", error);
+      setError("광고 삭제에 실패했습니다.");
     }
   };
 
@@ -143,9 +188,9 @@ const AdEdit = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      // 이미지 업로드 API 호출
-      setAds(
-        ads.map((ad) => (ad.id === id ? { ...ad, extension: file.name } : ad))
+      const fakeUrl = URL.createObjectURL(file); // 실제 업로드 전 미리보기
+      setAds((prevAds) =>
+        prevAds.map((ad) => (ad.id === id ? { ...ad, imageUrl: fakeUrl } : ad))
       );
     } catch (error) {
       console.error("이미지 업로드 실패:", error);
@@ -198,28 +243,37 @@ const AdEdit = () => {
                             ad.title
                           )}
                         </AdManagerTitle>
+
                         <AdManagerLink>
                           <label>연결 링크</label>
                           {editingId === ad.id ? (
                             <EditableField
                               type="text"
-                              value={ad.redirect_url}
+                              value={ad.redirectUrl}
                               onChange={(e) =>
-                                handleSave(
-                                  ad.id,
-                                  "redirect_url",
-                                  e.target.value
-                                )
+                                handleSave(ad.id, "redirectUrl", e.target.value)
                               }
                             />
                           ) : (
-                            ad.redirect_url
+                            ad.redirectUrl
                           )}
                         </AdManagerLink>
+
                         <AdManagerFileContainer>
                           <AdManagerFileInfo>
                             <label>이미지</label>
-                            {ad.extension}
+                            {ad.imageUrl ? (
+                              <img
+                                src={ad.imageUrl}
+                                alt="광고 이미지"
+                                style={{
+                                  width: "100px",
+                                  border: "1px solid #ccc",
+                                }}
+                              />
+                            ) : (
+                              "이미지 없음"
+                            )}
                             <input
                               type="file"
                               ref={(el) => (fileInputRefs.current[ad.id] = el)}
@@ -228,7 +282,15 @@ const AdEdit = () => {
                               onChange={(e) => handleFileChange(ad.id, e)}
                             />
                           </AdManagerFileInfo>
-                          <FileButton onClick={() => handleFileSelect(ad.id)}>
+                          <FileButton
+                            onClick={() => handleFileSelect(ad.id)}
+                            disabled={editingId !== ad.id} // 수정 모드 아니면 비활성화
+                            style={{
+                              cursor:
+                                editingId === ad.id ? "pointer" : "not-allowed",
+                              opacity: editingId === ad.id ? 1 : 0.5,
+                            }}
+                          >
                             파일 선택
                           </FileButton>
                         </AdManagerFileContainer>

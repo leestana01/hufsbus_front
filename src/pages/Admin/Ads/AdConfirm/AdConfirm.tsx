@@ -93,14 +93,11 @@ const AdConfirm = () => {
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [completionMessage, setCompletionMessage] = useState("");
-  const [isClosing, setIsClosing] = useState(false); // 모달 닫기 제어
 
   const closeModal = (
     setModalState: React.Dispatch<React.SetStateAction<boolean>>
   ) => {
-    setIsClosing(true);
     setTimeout(() => {
-      setIsClosing(false);
       setModalState(false);
     }, 300);
   };
@@ -128,39 +125,46 @@ const AdConfirm = () => {
   // 광고 승인
   const handleApprove = async () => {
     if (!adRequest) return;
-    setShowApproveModal(false);
 
-    try {
-      const response = await axiosInstance.post(
-        `/api/ads/${type}/submit/${adRequest.id}/approve`
-      );
-      if (response.data.success) {
-        setCompletionMessage("광고가 승인되었습니다.");
-        setShowCompletionModal(true);
-      } else {
-        alert("광고 승인에 실패했습니다: " + response.data.message);
+    setShowApproveModal(false); // 기존 모달 먼저 닫고
+
+    // 일정 시간 후에 완료 모달 보여줌
+    setTimeout(async () => {
+      try {
+        const response = await axiosInstance.post(
+          `/api/ads/${type}/submit/${adRequest.id}/approve`
+        );
+        if (response.data.success) {
+          setCompletionMessage("광고가 승인되었습니다.");
+          setShowCompletionModal(true);
+        } else {
+          alert("광고 승인에 실패했습니다: " + response.data.message);
+        }
+      } catch (error) {
+        console.error("광고 승인 실패:", error);
+        alert("광고 승인에 실패했습니다.");
       }
-    } catch (error) {
-      console.error("광고 승인 실패:", error);
-      alert("광고 승인에 실패했습니다.");
-    }
+    }, 300);
   };
 
   // 광고 거절
   const handleReject = async () => {
     if (!adRequest) return;
-    setShowRejectModal(false);
 
-    try {
-      await axiosInstance.post(
-        `/api/ads/${type}/submit/${adRequest.id}/reject`
-      );
-      setCompletionMessage("광고가 거절되었습니다.");
-      setShowCompletionModal(true);
-    } catch (error) {
-      console.error("광고 거절 실패:", error);
-      alert("광고 거절에 실패했습니다.");
-    }
+    setShowRejectModal(false); // 기존 모달 닫기
+
+    setTimeout(async () => {
+      try {
+        await axiosInstance.post(
+          `/api/ads/${type}/submit/${adRequest.id}/reject`
+        );
+        setCompletionMessage("광고가 거절되었습니다.");
+        setShowCompletionModal(true);
+      } catch (error) {
+        console.error("광고 거절 실패:", error);
+        alert("광고 거절에 실패했습니다.");
+      }
+    }, 300);
   };
 
   const getAdTypeLabel = (type: string) => {
@@ -266,8 +270,8 @@ const AdConfirm = () => {
       )}
 
       {showRejectModal && (
-        <Modal isClosing={isClosing}>
-          <ModalContent isClosing={isClosing}>
+        <Modal>
+          <ModalContent>
             <ModalHeader>
               <h3>광고 거절</h3>
               <CloseButton onClick={() => closeModal(setShowRejectModal)}>
@@ -281,25 +285,6 @@ const AdConfirm = () => {
               </Button>
               <Button variant="primary" onClick={handleReject}>
                 예
-              </Button>
-            </ModalButtons>
-          </ModalContent>
-        </Modal>
-      )}
-
-      {showCompletionModal && (
-        <Modal>
-          <ModalContent>
-            <ModalHeader>
-              <h3>완료</h3>
-              <CloseButton onClick={() => setShowCompletionModal(false)}>
-                &times;
-              </CloseButton>
-            </ModalHeader>
-            <p>{completionMessage}</p>
-            <ModalButtons>
-              <Button variant="primary" onClick={handleCloseCompletionModal}>
-                확인
               </Button>
             </ModalButtons>
           </ModalContent>

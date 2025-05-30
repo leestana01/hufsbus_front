@@ -1,16 +1,6 @@
 // 광고 승인 페이지 스타일
 
-import styled, { keyframes } from "styled-components";
-
-const fadeIn = keyframes`
-  from { opacity: 0; }
-  to { opacity: 1; }
-`;
-
-const fadeOut = keyframes`
-  from { opacity: 1; }
-  to { opacity: 0; }
-`;
+import styled from "styled-components";
 
 // 광고 승인 페이지 전체 컨테이너
 export const TitleContainer = styled.div`
@@ -136,9 +126,6 @@ export const Modal = styled.div<{ isClosing?: boolean }>`
   justify-content: center;
   align-items: center;
   z-index: 1000;
-
-  animation: ${(props) => (props.isClosing ? fadeOut : fadeIn)} 0.3s ease
-    forwards;
 `;
 
 export const ModalContent = styled.div<{ isClosing?: boolean }>`
@@ -146,9 +133,6 @@ export const ModalContent = styled.div<{ isClosing?: boolean }>`
   padding: 2rem;
   border-radius: 8px;
   width: 400px;
-
-  animation: ${(props) => (props.isClosing ? fadeOut : fadeIn)} 0.3s ease
-    forwards;
 `;
 
 export const ModalHeader = styled.div`
