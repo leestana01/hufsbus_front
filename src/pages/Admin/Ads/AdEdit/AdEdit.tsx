@@ -107,7 +107,6 @@ const AdEdit = () => {
     if (editingId === id) {
       // 완료 버튼 클릭 시
       const adToUpdate = ads.find((ad) => ad.id === id);
-      const priority = ads.findIndex((ad) => ad.id === id);
 
       if (!adToUpdate || (type !== "web" && type !== "kakao")) return;
 
@@ -130,8 +129,6 @@ const AdEdit = () => {
         title: adToUpdate.title,
         redirectUrl: adToUpdate.redirectUrl,
         imageUrl: adToUpdate.imageUrl,
-        content: "-", // 임시 content
-        priority: priority,
       };
 
       try {
