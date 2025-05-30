@@ -31,6 +31,9 @@ export const InfoLabel = styled.div`
 export const InfoValue = styled.div`
   flex: 1;
   font-size: 14px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 `;
 
 // 이미지 미리보기 컨테이너
@@ -112,7 +115,7 @@ export const RejectButton = styled.button`
 `;
 
 // 모달 스타일
-export const Modal = styled.div`
+export const Modal = styled.div<{ isClosing?: boolean }>`
   position: fixed;
   top: 0;
   left: 0;
@@ -125,7 +128,7 @@ export const Modal = styled.div`
   z-index: 1000;
 `;
 
-export const ModalContent = styled.div`
+export const ModalContent = styled.div<{ isClosing?: boolean }>`
   background: white;
   padding: 2rem;
   border-radius: 8px;

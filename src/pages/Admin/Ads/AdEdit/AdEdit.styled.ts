@@ -315,6 +315,14 @@ export const FileButton = styled.button`
     background-color: rgba(52, 152, 219, 0.1);
     color: #3498db;
   }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    background-color: #f5f5f5;
+    color: #a0a0a0;
+    border-color: #a0a0a0;
+  }
 `;
 
 // 수정, 삭제 버튼 그룹

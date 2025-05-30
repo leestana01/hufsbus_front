@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ShortcutTitle } from "../../components/Shortcut/Shortcut.styled";
 import { TopWrapper, MainWrapper, AccountInfo } from "./AdApply.styled";
 import InputForm from "./components/InputForm/InputForm";
@@ -7,11 +7,16 @@ import ContentInputForm from "./components/ContentInputForm/ContentInputForm";
 import AdDuration from "./components/AdDuration/AdDuration";
 import SendButton from "../../components/SendButton/SendButton";
 import AdType from "./components/AdType/AdType";
-import { getPresignedUrl, submitAd, uploadImageByPresignedUrl } from "../../server/apply";
+import {
+  getPresignedUrl,
+  submitAd,
+  uploadImageByPresignedUrl,
+} from "../../server/apply";
 import { AdForm } from "../../types/AdApplyForm";
 
 const AdApply = () => {
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null); // 이미지 파일 state
+  const [resetContentInput, setResetContentInput] = useState(false); // 참고사항 인풋 state
   const [form, setForm] = useState<AdForm>({
     type: "", // 광고 타입 (kakao, web)
     title: "", // 광고 제목
@@ -19,14 +24,14 @@ const AdApply = () => {
     applicantPhone: "", // 신청자 전화번호
     email: "", // 이메일
     redirectUrl: "", // 리다이렉트 url
-    imageUrl: "https://example.com/kakao.jpg", // 임시 데이터
+    imageUrl: "", 
     contentForManager: "", // 검토자가 참고할만한 사항
     duration: 0, // 광고 게재 기간
     content: "", // 카카오 광고만 해당하는 값 - 광고 메시지
   });
 
   const updateForm = <K extends keyof AdForm>(field: K, value: AdForm[K]) => {
-    setForm(prev => ({ ...prev, [field]: value }));
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = async () => {
@@ -55,10 +60,14 @@ const AdApply = () => {
       return alert("광고 메시지를 입력해주세요.");
     }
 
-    const extension = imageFile.name.split('.').pop() || "";
+    const extension = imageFile.name.split(".").pop() || "";
     const byteSize = imageFile.size;
-    const { presignedUrl, imageUrl: uploadedUrl } = await getPresignedUrl(form.type, extension, byteSize);
-    uploadImageByPresignedUrl(presignedUrl, imageFile)
+    const { presignedUrl, imageUrl: uploadedUrl } = await getPresignedUrl(
+      form.type,
+      extension,
+      byteSize
+    );
+    uploadImageByPresignedUrl(presignedUrl, imageFile);
     updateForm("imageUrl", uploadedUrl);
 
     // 페이로드 구성
@@ -78,6 +87,26 @@ const AdApply = () => {
     try {
       await submitAd(form.type, payload);
       alert("광고 접수가 완료되었습니다.");
+
+      // 광고 접수 완료 시 입력 폼 초기화
+      setForm({
+        type: "",
+        title: "",
+        applicantName: "",
+        applicantPhone: "",
+        email: "",
+        redirectUrl: "",
+        imageUrl: "",
+        contentForManager: "",
+        duration: 0,
+        content: "",
+      });
+
+      setImageFile(null);
+      setResetContentInput(true); // 초기화 신호 전달
+
+      // 100ms 정도 후 false로 다시 바꿔서 다음 입력에 반응하도록 함 
+  setTimeout(() => setResetContentInput(false), 100);
     } catch (err) {
       console.error("Error:", err);
       alert("광고 접수에 실패했습니다.");
@@ -88,7 +117,9 @@ const AdApply = () => {
     <div>
       <TopWrapper>
         <ShortcutTitle>광고 문의 보내기</ShortcutTitle>
-        <p style={{ fontSize: "18px", fontWeight: "bold", margin: "20px 0 5px" }}>
+        <p
+          style={{ fontSize: "18px", fontWeight: "bold", margin: "20px 0 5px" }}
+        >
           안내사항
         </p>
         <p>* 이미지 심사 반려 시 게재할 수 없습니다.</p>
@@ -100,7 +131,7 @@ const AdApply = () => {
             { value: "kakao", label: "챗봇 광고" },
           ]}
           selectedValue={form.type}
-          onSelect={val => updateForm("type", val)}
+          onSelect={(val) => updateForm("type", val)}
         />
       </TopWrapper>
 
@@ -109,22 +140,24 @@ const AdApply = () => {
           title="제목"
           placeholder="제목을 입력해주세요"
           value={form.title}
-          onChange={val => updateForm("title", val)}
+          onChange={(val) => updateForm("title", val)}
         />
         <InputForm
           title="이름"
           placeholder="홍길동"
           value={form.applicantName}
-          onChange={val => updateForm("applicantName", val)}
+          onChange={(val) => updateForm("applicantName", val)}
         />
         <InputForm
           title="전화번호"
           placeholder="010-1234-5678"
           value={form.applicantPhone}
-          onChange={val =>
+          onChange={(val) =>
             updateForm(
               "applicantPhone",
-              val.replace(/[^0-9]/g, "").replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3")
+              val
+                .replace(/[^0-9]/g, "")
+                .replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3")
             )
           }
         />
@@ -132,13 +165,13 @@ const AdApply = () => {
           title="이메일"
           placeholder="address@email.com"
           value={form.email}
-          onChange={val => updateForm("email", val)}
+          onChange={(val) => updateForm("email", val)}
         />
         <InputForm
           title="이동할 링크 (리디렉션 링크)"
           placeholder="https://www.naver.com/"
           value={form.redirectUrl}
-          onChange={val => updateForm("redirectUrl", val)}
+          onChange={(val) => updateForm("redirectUrl", val)}
         />
 
         <ImageInputForm
@@ -151,18 +184,21 @@ const AdApply = () => {
           }}
           setFileExtention={() => {}}
           adType={form.type}
+          resetForm={form.imageUrl === ""}
         />
 
         {form.type === "kakao" && (
           <ContentInputForm
             title="광고 메시지"
-            setContent={val => updateForm("content", val)}
+            setContent={(val) => updateForm("content", val)}
+            reset={form.contentForManager === ""}
           />
         )}
 
         <ContentInputForm
           title="검토자가 참고할만한 사항"
-          setContent={val => updateForm("contentForManager", val)}
+          setContent={(val) => updateForm("contentForManager", val)}
+          reset={resetContentInput} // 제출 시 초기화
         />
 
         <AccountInfo>
@@ -170,7 +206,10 @@ const AdApply = () => {
           3333-10-2361457(이수혁)
         </AccountInfo>
 
-        <AdDuration setDuration={val => updateForm("duration", val)} />
+        <AdDuration
+          setDuration={(val) => updateForm("duration", val)}
+          duration={form.duration}
+        />
       </MainWrapper>
 
       <SendButton onClick={handleSubmit} />
