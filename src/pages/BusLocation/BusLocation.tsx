@@ -88,9 +88,6 @@ const BusLocation: React.FC = () => {
         {activeTab === "down" && <GetAllPredictTime />}
 
         <AdBanner />
-        <div style={{ color: "gray", textAlign: "end", fontSize: "12px" }}>
-          배너 광고 문의 & 가격 협의 leestana01@naver.com
-        </div>
 
         <CardList>
           {activeTab === "up" ? (

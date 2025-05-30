@@ -208,6 +208,10 @@ const AdApply = () => {
           setDuration={(val) => updateForm("duration", val)}
           duration={form.duration}
         />
+
+        <div style={{ color: "gray", fontSize: "12px" }}>
+          기타 문의 : leestana01@naver.com
+        </div>
       </MainWrapper>
 
       <SendButton onClick={handleSubmit} />

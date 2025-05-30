@@ -74,9 +74,11 @@ const ImageInputForm = ({
     <ImageInputFormContainer>
       <Title>이미지 (
         {
-          adType === "web"
+          adType === "kakao"
+            ? "350x175"
+            : adType === "web"
             ? "350×100"
-            : "350x175"
+            : " 광고 유형을 먼저 선택해주세요 "
         }
       )</Title>
       <ImageInputWrapper>
