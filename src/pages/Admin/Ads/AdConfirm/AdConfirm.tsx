@@ -167,8 +167,13 @@ const AdConfirm = () => {
     }, 300);
   };
 
+  // 광고 타입 구분해서 라벨로 보여줌
   const getAdTypeLabel = (type: string) => {
-    return type === "banner" ? "팝업 광고" : "챗봇 광고";
+    return type === "kakao"
+      ? "챗봇 광고"
+      : type === "web"
+      ? "웹 광고"
+      : "알 수 없음";
   };
 
   if (!adRequest) {
@@ -199,10 +204,7 @@ const AdConfirm = () => {
         <AdminHome />
       </HomeButtonContainer>
       <AdInfoContainer>
-        <InfoItem
-          label="유형"
-          value={getAdTypeLabel(adRequest.contentForManager)}
-        />
+        <InfoItem label="유형" value={getAdTypeLabel(type || "")} />
         <InfoItem label="이름" value={adRequest.applicantName} />
         <InfoItem label="전화번호" value={adRequest.applicantPhone} />
         <InfoItem label="이메일" value={adRequest.applicantEmail} />
