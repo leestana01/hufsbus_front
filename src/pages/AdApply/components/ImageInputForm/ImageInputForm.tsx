@@ -72,7 +72,13 @@ const ImageInputForm = ({
 
   return (
     <ImageInputFormContainer>
-      <Title>이미지 (360×100)</Title>
+      <Title>이미지 (
+        {
+          adType === "web"
+            ? "350×100"
+            : "350x175"
+        }
+      )</Title>
       <ImageInputWrapper>
         <ImageInput>
           찾아보기

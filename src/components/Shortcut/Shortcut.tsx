@@ -9,8 +9,8 @@ const Shortcut = () => {
   return (
     <div>
       <h3 style={{ fontSize: "20px", fontWeight: "Bold" }}>바로가기</h3>
-      {/* <StyledLink to={"/ads/apply"}> */}
-      <StyledLink onClick={alertPreparing} to={""}>
+      <StyledLink to={"/ads/apply"}>
+      {/* <StyledLink onClick={alertPreparing} to={""}> */}
         <ListDiv>
           광고 신청 바로가기 <FaChevronRight />
         </ListDiv>
