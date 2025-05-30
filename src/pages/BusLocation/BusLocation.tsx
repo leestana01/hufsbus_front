@@ -31,8 +31,6 @@ const BusLocation: React.FC = () => {
     []
   );
   const [upTimeLeftData, setUpTimeLeftData] = useState<UpTimeLeftType[]>([]);
-
-  const [isFetching, setIsFetching] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(REFRESH_TIME);
 
   const refreshIntervalRef = useRef<number | null>(null);
@@ -40,7 +38,6 @@ const BusLocation: React.FC = () => {
 
   const fetchData = async () => {
     try {
-      setIsFetching(true);
       const stationInfo = await getStationInfo();
       const timeLeftInfo = await getTimeLeft();
 
@@ -55,7 +52,6 @@ const BusLocation: React.FC = () => {
     } catch (error) {
       console.error("데이터 조회 실패:", error);
     } finally {
-      setIsFetching(false);
       setSecondsLeft(REFRESH_TIME);
     }
   };
@@ -83,19 +79,11 @@ const BusLocation: React.FC = () => {
       <Tabs activeTab={activeTab} onTabClick={setActiveTab} />
       <KakaoAdFit />
       <NoticeBar />
-      
-      <div style={{ margin: "10px 0", textAlign: "center" }}>
-        {isFetching ? (
-          <div style={{ color: "red" }}>데이터 갱신 중...</div>
-        ) : (
-          <div>다음 갱신까지 {secondsLeft}초 남았습니다.</div>
-        )}
-      </div>
-
       <InfoArea>
         <StationMap
           direction={activeTab}
           busData={activeTab === "up" ? upStationData : downStationData}
+          secondsLeft={secondsLeft}
         />
         {activeTab === "down" && <GetAllPredictTime />}
 
