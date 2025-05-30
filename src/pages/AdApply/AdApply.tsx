@@ -17,29 +17,31 @@ import { AdForm } from "../../types/AdApplyForm";
 const AdApply = () => {
   const [imageFile, setImageFile] = useState<File | null>(null); // 이미지 파일 state
   const [resetContentInput, setResetContentInput] = useState(false); // 참고사항 인풋 state
-  const [form, setForm] = useState<AdForm>({
+  const [content, setContent] = useState(""); // 챗봇 광고 메시지 별도 상태로 분리
+
+  const [form, setForm] = useState<Omit<AdForm, "content">>({
     type: "", // 광고 타입 (kakao, web)
     title: "", // 광고 제목
     applicantName: "", // 신청자 이름
     applicantPhone: "", // 신청자 전화번호
     email: "", // 이메일
     redirectUrl: "", // 리다이렉트 url
-    imageUrl: "", 
+    imageUrl: "",
     contentForManager: "", // 검토자가 참고할만한 사항
     duration: 0, // 광고 게재 기간
-    content: "", // 카카오 광고만 해당하는 값 - 광고 메시지
   });
 
-  const updateForm = <K extends keyof AdForm>(field: K, value: AdForm[K]) => {
+  const updateForm = <K extends keyof typeof form>(
+    field: K,
+    value: (typeof form)[K]
+  ) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = async () => {
-    if (!imageFile) {
-      return alert("이미지를 업로드해주세요.");
-    }
+    if (!imageFile) return alert("이미지를 업로드해주세요.");
 
-    const checks: [keyof AdForm, string][] = [
+    const checks: [keyof typeof form, string][] = [
       ["type", "광고 유형을 선택해주세요."],
       ["title", "제목을 입력해주세요."],
       ["applicantName", "이름을 입력해주세요."],
@@ -56,39 +58,39 @@ const AdApply = () => {
         return alert(msg);
       }
     }
-    if (form.type === "kakao" && !form.content.trim()) {
+
+    if (form.type === "kakao" && !content.trim()) {
       return alert("광고 메시지를 입력해주세요.");
     }
 
-    const extension = imageFile.name.split(".").pop() || "";
-    const byteSize = imageFile.size;
-    const { presignedUrl, imageUrl: uploadedUrl } = await getPresignedUrl(
-      form.type,
-      extension,
-      byteSize
-    );
-    uploadImageByPresignedUrl(presignedUrl, imageFile);
-    updateForm("imageUrl", uploadedUrl);
-
-    // 페이로드 구성
-    const payload: any = {
-      title: form.title,
-      contentForManager: form.contentForManager,
-      imageUrl: uploadedUrl,
-      confirmed: false,
-      redirectUrl: form.redirectUrl,
-      duration: form.duration,
-      applicantName: form.applicantName,
-      applicantPhone: form.applicantPhone.replace(/-/g, ""),
-      applicantEmail: form.email,
-    };
-    if (form.type === "kakao") payload.content = form.content;
-
     try {
+      const extension = imageFile.name.split(".").pop() || "";
+      const byteSize = imageFile.size;
+
+      const { presignedUrl, imageUrl: uploadedUrl } = await getPresignedUrl(
+        form.type,
+        extension,
+        byteSize
+      );
+
+      await uploadImageByPresignedUrl(presignedUrl, imageFile);
+
+      const payload: any = {
+        ...form,
+        imageUrl: uploadedUrl,
+        confirmed: false,
+        applicantPhone: form.applicantPhone.replace(/-/g, ""),
+        applicantEmail: form.email,
+      };
+
+      if (form.type === "kakao") {
+        payload.content = content;
+      }
+
       await submitAd(form.type, payload);
       alert("광고 접수가 완료되었습니다.");
 
-      // 광고 접수 완료 시 입력 폼 초기화
+      // 폼 초기화
       setForm({
         type: "",
         title: "",
@@ -99,14 +101,11 @@ const AdApply = () => {
         imageUrl: "",
         contentForManager: "",
         duration: 0,
-        content: "",
       });
-
+      setContent("");
       setImageFile(null);
-      setResetContentInput(true); // 초기화 신호 전달
-
-      // 100ms 정도 후 false로 다시 바꿔서 다음 입력에 반응하도록 함 
-  setTimeout(() => setResetContentInput(false), 100);
+      setResetContentInput(true);
+      setTimeout(() => setResetContentInput(false), 100);
     } catch (err) {
       console.error("Error:", err);
       alert("광고 접수에 실패했습니다.");
@@ -176,11 +175,7 @@ const AdApply = () => {
 
         <ImageInputForm
           setFile={(file: File) => {
-            // 파일 객체 저장
             setImageFile(file);
-            // 업로드 전 로컬 URL로 미리보기
-            const urlStr = URL.createObjectURL(file);
-            updateForm("imageUrl", urlStr);
           }}
           setFileExtention={() => {}}
           adType={form.type}
@@ -190,15 +185,15 @@ const AdApply = () => {
         {form.type === "kakao" && (
           <ContentInputForm
             title="광고 메시지"
-            setContent={(val) => updateForm("content", val)}
-            reset={form.contentForManager === ""}
+            setContent={(val) => setContent(val)}
+            reset={false}
           />
         )}
 
         <ContentInputForm
           title="검토자가 참고할만한 사항"
           setContent={(val) => updateForm("contentForManager", val)}
-          reset={resetContentInput} // 제출 시 초기화
+          reset={resetContentInput}
         />
 
         <AccountInfo>

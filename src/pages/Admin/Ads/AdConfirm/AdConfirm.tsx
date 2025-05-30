@@ -167,6 +167,7 @@ const AdConfirm = () => {
     }, 300);
   };
 
+  // 광고 타입 구분해서 라벨로 보여줌
   const getAdTypeLabel = (type: string) => {
     return type === "kakao"
       ? "챗봇 광고"
