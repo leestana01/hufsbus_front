@@ -14,9 +14,9 @@ const AdBanner: React.FC = () => {
   // 광고 데이터를 GET 요청으로 가져옴
   useEffect(() => {
     axiosInstance
-      .get("https://ijw2zbodym3i7d5lcxfs6inlgi0ltdvw.lambda-url.ap-northeast-2.on.aws/")
+      .get("/api/web/ads")
       .then((response) => {
-        setAds(response.data);
+        setAds(response.data.data || [{ src: "https://leestana2024.s3.ap-northeast-2.amazonaws.com/ads/ads_default.png", url: "" }]);
       })
       .catch((error) => {
         console.error("Error fetching ads:", error);
