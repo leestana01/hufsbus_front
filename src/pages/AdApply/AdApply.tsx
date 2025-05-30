@@ -41,29 +41,8 @@ const AdApply = () => {
   const handleSubmit = async () => {
     if (!imageFile) return alert("이미지를 업로드해주세요.");
 
-    const checks: [keyof typeof form, string][] = [
-      ["type", "광고 유형을 선택해주세요."],
-      ["title", "제목을 입력해주세요."],
-      ["applicantName", "이름을 입력해주세요."],
-      ["applicantPhone", "전화번호를 입력해주세요."],
-      ["email", "이메일을 입력해주세요."],
-      ["redirectUrl", "이동할 링크를 입력해주세요."],
-      ["imageUrl", "이미지를 업로드해주세요."],
-      ["contentForManager", "검토 사항을 입력해주세요."],
-      ["duration", "광고 게재 기간을 선택해주세요."],
-    ];
-    for (const [key, msg] of checks) {
-      const val = form[key];
-      if (!val || (typeof val === "string" && !val.trim())) {
-        return alert(msg);
-      }
-    }
-
-    if (form.type === "kakao" && !content.trim()) {
-      return alert("광고 메시지를 입력해주세요.");
-    }
-
     try {
+      // 먼저 이미지 업로드 후
       const extension = imageFile.name.split(".").pop() || "";
       const byteSize = imageFile.size;
 
@@ -75,22 +54,46 @@ const AdApply = () => {
 
       await uploadImageByPresignedUrl(presignedUrl, imageFile);
 
-      const payload: any = {
+      // form.imageUrl 업데이트
+      const updatedForm = {
         ...form,
         imageUrl: uploadedUrl,
-        confirmed: false,
-        applicantPhone: form.applicantPhone.replace(/-/g, ""),
-        applicantEmail: form.email,
       };
 
-      if (form.type === "kakao") {
-        payload.content = content;
+      const checks: [keyof typeof updatedForm, string][] = [
+        ["type", "광고 유형을 선택해주세요."],
+        ["title", "제목을 입력해주세요."],
+        ["applicantName", "이름을 입력해주세요."],
+        ["applicantPhone", "전화번호를 입력해주세요."],
+        ["email", "이메일을 입력해주세요."],
+        ["redirectUrl", "이동할 링크를 입력해주세요."],
+        ["imageUrl", "이미지를 업로드해주세요."],
+        ["contentForManager", "검토 사항을 입력해주세요."],
+        ["duration", "광고 게재 기간을 선택해주세요."],
+      ];
+
+      for (const [key, msg] of checks) {
+        const val = updatedForm[key];
+        if (!val || (typeof val === "string" && !val.trim())) {
+          return alert(msg);
+        }
       }
 
-      await submitAd(form.type, payload);
+      if (updatedForm.type === "kakao" && !content.trim()) {
+        return alert("광고 메시지를 입력해주세요.");
+      }
+      const payload: any = {
+        ...updatedForm,
+        confirmed: false,
+        applicantPhone: updatedForm.applicantPhone.replace(/-/g, ""),
+        applicantEmail: updatedForm.email,
+      };
+      if (updatedForm.type === "kakao") payload.content = content;
+
+      await submitAd(updatedForm.type, payload);
       alert("광고 접수가 완료되었습니다.");
 
-      // 폼 초기화
+      // ✅ 5. 초기화
       setForm({
         type: "",
         title: "",
@@ -102,8 +105,8 @@ const AdApply = () => {
         contentForManager: "",
         duration: 0,
       });
-      setContent("");
       setImageFile(null);
+      setContent("");
       setResetContentInput(true);
       setTimeout(() => setResetContentInput(false), 100);
     } catch (err) {
