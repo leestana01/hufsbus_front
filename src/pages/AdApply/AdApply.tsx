@@ -66,9 +66,9 @@ const AdApply = () => {
         ["applicantName", "이름을 입력해주세요."],
         ["applicantPhone", "전화번호를 입력해주세요."],
         ["email", "이메일을 입력해주세요."],
-        ["redirectUrl", "이동할 링크를 입력해주세요."],
+        // ["redirectUrl", "이동할 링크를 입력해주세요."],
         ["imageUrl", "이미지를 업로드해주세요."],
-        ["contentForManager", "검토 사항을 입력해주세요."],
+        // ["contentForManager", "검토 사항을 입력해주세요."],
         ["duration", "광고 게재 기간을 선택해주세요."],
       ];
 
@@ -170,7 +170,7 @@ const AdApply = () => {
           onChange={(val) => updateForm("email", val)}
         />
         <InputForm
-          title="이동할 링크 (리디렉션 링크)"
+          title="[선택] 이동할 링크 (리디렉션 링크)"
           placeholder="https://www.naver.com/"
           value={form.redirectUrl}
           onChange={(val) => updateForm("redirectUrl", val)}
@@ -194,7 +194,7 @@ const AdApply = () => {
         )}
 
         <ContentInputForm
-          title="검토자가 참고할만한 사항"
+          title="[선택] 검토자가 참고할만한 사항"
           setContent={(val) => updateForm("contentForManager", val)}
           reset={resetContentInput}
         />
