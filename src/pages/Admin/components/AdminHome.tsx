@@ -6,7 +6,7 @@ const AdminHome = () => {
   const navigate = useNavigate();
 
   const handleHomeClick = () => {
-    navigate("/admin");
+    navigate("/admin-only");
   };
 
   return (

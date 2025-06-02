@@ -32,25 +32,34 @@ export default createBrowserRouter([
         element: <Contact />,
       },
       {
-        path: "admin", // 관리자 페이지 Route
-        element: <Admin />,
-      },
-      {
-        path: "admin/notice", // 관리자 - Notice 게시 / 수정 페이지 Route
-        element: <Notice />,
-      },
-      {
-        path: "admin/ads/:type", // 관리자 - 웹, 카카오 광고 요청 목록 페이지
-        element: <AdList />,
-      },
-
-      {
-        path: "admin/ads/:type/confirm/:id", // 관리자 - 웹, 카카오 광고 승인 페이지
-        element: <AdConfirm />,
-      },
-      {
-        path: "admin/ads/edit/:type", // 관리자 - 웹, 카카오 광고 수정 페이지
-        element: <AdEdit />,
+        path: "admin-only", // 관리자 페이지 Route
+        children: [
+          {
+            path: "", // 관리자 - 기본 페이지 Route
+            element: <Admin />,
+          },
+          {
+            path: "notice", // 관리자 - Notice 게시 / 수정 페이지 Route
+            element: <Notice />,
+          },
+          {
+            path: "ads", // 관리자 - 광고 관리 페이지 Route
+            children: [
+              {
+                path: ":type", // 관리자 - 웹, 카카오 광고 요청 목록 페이지
+                element: <AdList />,
+              },
+              {
+                path: ":type/confirm/:id", // 관리자 - 웹, 카카오 광고 승인 페이지
+                element: <AdConfirm />,
+              },
+              {
+                path: "edit/:type", // 관리자 - 웹, 카카오 광고 수정 페이지
+                element: <AdEdit />,
+              },
+            ],
+          }
+        ],
       },
     ],
   },

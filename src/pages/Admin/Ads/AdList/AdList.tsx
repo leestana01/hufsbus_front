@@ -45,7 +45,7 @@ const AdList = () => {
   }, [type]);
 
   const handleAdClick = (id: string) => {
-    navigate(`/admin/ads/${type}/confirm/${id}`);
+    navigate(`/admin-only/ads/${type}/confirm/${id}`);
   };
 
   const titleMap: Record<string, string> = {

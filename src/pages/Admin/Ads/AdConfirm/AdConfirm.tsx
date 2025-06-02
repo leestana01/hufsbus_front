@@ -184,9 +184,9 @@ const AdConfirm = () => {
     setShowCompletionModal(false);
     // type이 'web'이면 웹 광고 목록, 'kakao'면 카카오 광고 목록으로 이동
     if (type === "kakao") {
-      navigate("/admin/ads/kakao");
+      navigate("/admin-only/ads/kakao");
     } else {
-      navigate("/admin/ads/web");
+      navigate("/admin-only/ads/web");
     }
   };
 
