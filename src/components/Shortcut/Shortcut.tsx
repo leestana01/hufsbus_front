@@ -16,8 +16,8 @@ const Shortcut = () => {
         </ListDiv>
       </StyledLink>
 
-      {/* <StyledLink to={"/faq"}> */}
-      <StyledLink onClick={alertPreparing} to={""}>
+      <StyledLink to={"/faq"}>
+      {/* <StyledLink onClick={alertPreparing} to={""}> */}
         <ListDiv>
           FAQ 바로가기 <FaChevronRight />
         </ListDiv>
