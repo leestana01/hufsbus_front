@@ -1,16 +1,16 @@
 import { FaChevronRight } from "react-icons/fa";
 import { ListDiv, StyledLink } from "./Shortcut.styled";
 
-const alertPreparing = () => {
+export const alertPreparing = () => {
   window.alert("서비스 준비중입니다.");
-}
+};
 
 const Shortcut = () => {
   return (
     <div>
       <h3 style={{ fontSize: "20px", fontWeight: "Bold" }}>바로가기</h3>
       <StyledLink to={"/ads/apply"}>
-      {/* <StyledLink onClick={alertPreparing} to={""}> */}
+        {/* <StyledLink onClick={alertPreparing} to={""}> */}
         <ListDiv>
           광고 신청 바로가기 <FaChevronRight />
         </ListDiv>

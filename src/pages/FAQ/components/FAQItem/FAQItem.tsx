@@ -34,7 +34,19 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
       {isOpen && (
         <AnswerContainer>
           <A />
-          <p>{answer}</p>
+          <p>
+            {answer.split("\n").map(
+              (
+                line,
+                index // 줄바꿈 처리 가능하도록 변경
+              ) => (
+                <span key={index}>
+                  {line}
+                  <br />
+                </span>
+              )
+            )}
+          </p>
         </AnswerContainer>
       )}
     </FAQContainer>

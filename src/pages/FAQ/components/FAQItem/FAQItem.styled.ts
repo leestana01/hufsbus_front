@@ -37,9 +37,9 @@ export const AnswerContainer = styled.div`
   background: #ebf5fb;
 
   p {
-    width: 260px;
+    width: 270px;
     font-size: 12px;
-    margin: 0 0px 0 10px;
+    margin: 0 0 0 10px;
     line-height: 15px;
   }
 `;
