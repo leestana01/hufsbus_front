@@ -29,6 +29,13 @@ const Shortcut = () => {
           문의하기 / 버그 제보하기 <FaChevronRight />
         </ListDiv>
       </StyledLink>
+
+      <StyledLink to={"/privacypolicy"}>
+      {/* <StyledLink onClick={alertPreparing} to={""}> */}
+        <ListDiv>
+          개인정보 처리방침 <FaChevronRight />
+        </ListDiv>
+      </StyledLink>
     </div>
   );
 };

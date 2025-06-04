@@ -9,6 +9,7 @@ import Notice from "./pages/Admin/Notice/Notice";
 import AdConfirm from "./pages/Admin/Ads/AdConfirm/AdConfirm";
 import AdList from "./pages/Admin/Ads/AdList/AdList";
 import AdEdit from "./pages/Admin/Ads/AdEdit/AdEdit";
+import PrivacyPolicy from "./pages/PrivacyPolicy/PrivacyPolicy";
 
 export default createBrowserRouter([
   {
@@ -30,6 +31,10 @@ export default createBrowserRouter([
       {
         path: "contact", // 문의하기 페이지 Route
         element: <Contact />,
+      },
+      {
+        path: "privacypolicy", // 문의하기 페이지 Route
+        element: <PrivacyPolicy />,
       },
       {
         path: "admin-only", // 관리자 페이지 Route
